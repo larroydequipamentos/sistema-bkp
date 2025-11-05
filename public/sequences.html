@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxo - Sequência | WhatsApp Multi-Usuário</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .whatsapp-green { 
+            color: #25D366; 
+        }
+        
+        .main-container {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .sequences-header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .automation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #25d366;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .automation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .automation-card.inactive {
+            border-left-color: #dc3545;
+            opacity: 0.7;
+        }
+        
+        .automation-title {
+            color: #25d366;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .automation-category {
+            background: #25d366;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        
+        .automation-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .automation-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .automation-steps {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        
+        .step-item {
+            background: white;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-left: 3px solid #25d366;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .step-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .step-interval {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .automation-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+        
+        .btn-whatsapp {
+            background-color: #25d366;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: #128c7e;
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        
+        /* Validação visual de campos obrigatórios */
+        .form-control.field-error,
+        .form-select.field-error {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+            background-color: #fff5f5 !important;
+        }
+        
+        .field-error-label {
+            color: #dc3545 !important;
+            font-weight: 600 !important;
+        }
+        
+        .field-error-text {
+            color: #dc3545 !important;
+            font-size: 0.875em !important;
+            margin-top: 0.25rem !important;
+        }
+        
+        .field-error {
+            animation: shake 0.5s ease-in-out !important;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .time-input-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .time-input-group input {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .time-label {
+            font-size: 0.8rem;
+            color: #666;
+            min-width: 40px;
+        }
+        
+        .step-card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .step-number {
+            background: #25d366;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Lateral -->
+    <div id="sidebar-placeholder">
+        <!-- Menu lateral será carregado aqui -->
+    </div>
+
+    <!-- Container Principal -->
+    <div class="main-content">
+        <div class="p-4">
+            <!-- Header -->
+            <div class="sequences-header">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="mb-2">
+                            <i class="fas fa-robot text-primary me-2"></i>
+                            Fluxo - Sequência
+                        </h2>
+                        <p class="text-muted mb-0">Crie sequências automatizadas usando mensagens dos fluxos com intervalos de tempo personalizados</p>
+                    </div>
+                    <button class="btn btn-whatsapp" onclick="openCreateAutomationModal()">
+                        <i class="fas fa-plus me-2"></i>
+                        Nova Sequência
+                    </button>
+                </div>
+                
+                <!-- Filtros -->
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Filtrar por categoria:</label>
+                        <select class="form-select form-select-sm" id="categoryFilter" onchange="applyFilters()">
+                            <option value="">Todas as categorias</option>
+                            <option value="Gourmet">Gourmet</option>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Vapor">Vapor</option>
+                            <option value="Amassadeira">Amassadeira</option>
+                            <option value="Home">Home</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Filtrar por status:</label>
+                        <select class="form-select form-select-sm" id="statusFilter" onchange="applyFilters()">
+                            <option value="">Todos os status</option>
+                            <option value="1">Ativo</option>
+                            <option value="0">Inativo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Buscar:</label>
+                        <div class="d-flex gap-2">
+                            <input type="text" class="form-control form-control-sm" id="textFilter" 
+                                   placeholder="Nome ou descrição..." onkeyup="applyFilters()">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="clearFilters()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Área de Sequências -->
+            <div id="automationContainer" class="row">
+                <!-- Sequências serão carregadas aqui -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Criar/Editar Sequência de Automação -->
+    <div class="modal fade" id="automationModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">
+                        <i class="fas fa-robot me-2"></i>
+                        Nova Sequência de Automação
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="automationForm">
+                        <!-- Informações Básicas -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="automationName">Nome da Sequência</label>
+                                <input type="text" class="form-control" id="automationName" 
+                                       placeholder="Ex: Sequência Gourmet Completa" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="automationCategory">Categoria</label>
+                                <select class="form-select" id="automationCategory" required>
+                                    <option value="">Selecione uma categoria</option>
+                                    <option value="Gourmet">Gourmet</option>
+                                    <option value="Pizza">Pizza</option>
+                                    <option value="Vapor">Vapor</option>
+                                    <option value="Amassadeira">Amassadeira</option>
+                                    <option value="Home">Home</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold" for="automationDescription">Descrição</label>
+                                <textarea class="form-control" id="automationDescription" rows="2"
+                                          placeholder="Descreva o objetivo desta sequência de automação..."></textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Status</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" id="automationActive" checked>
+                                    <label class="form-check-label" for="automationActive">
+                                        Sequência ativa
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Passos da Sequência -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-list-ol me-2"></i>
+                                Passos da Sequência
+                            </h6>
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="addStep()">
+                                <i class="fas fa-plus me-1"></i>Adicionar Passo
+                            </button>
+                        </div>
+                        
+                        <div id="stepsContainer">
+                            <!-- Passos serão adicionados aqui -->
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-whatsapp" onclick="saveAutomation()">
+                        <i class="fas fa-save me-1"></i>Salvar Sequência
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Visualizar Sequência -->
+    <div class="modal fade" id="viewAutomationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewModalTitle">
+                        <i class="fas fa-eye me-2"></i>
+                        Visualizar Sequência
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="viewAutomationContent">
+                        <!-- Conteúdo da sequência será carregado aqui -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-success" onclick="editFromView()">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script do Menu Lateral -->
+    <script src="/js/sidebar.js"></script>
+    
+    <script>
+        // Variáveis globais
+        let currentAutomationId = null;
+        let allAutomations = [];
+        let allFlows = [];
+        let stepCounter = 0;
+        const token = localStorage.getItem('token');
+        
+        // Adicionar event listeners para correção de acessibilidade nos modais
+        document.addEventListener('DOMContentLoaded', function() {
+            // Corrigir acessibilidade do modal de visualização
+            const viewModal = document.getElementById('viewAutomationModal');
+            if (viewModal) {
+                viewModal.addEventListener('hidden.bs.modal', function() {
+                    // Remover foco de qualquer botão quando o modal fechar
+                    const focusedElement = document.activeElement;
+                    if (focusedElement && focusedElement.blur) {
+                        focusedElement.blur();
+                    }
+                });
+            }
+            
+            // Corrigir acessibilidade do modal de automação
+            const automationModal = document.getElementById('automationModal');
+            if (automationModal) {
+                automationModal.addEventListener('hidden.bs.modal', function() {
+                    // Remover foco de qualquer botão quando o modal fechar
+                    const focusedElement = document.activeElement;
+                    if (focusedElement && focusedElement.blur) {
+                        focusedElement.blur();
+                    }
+                });
+            }
+        });
+        
+        // Verificar autenticação
+        if (!token) {
+            console.log('❌ Token não encontrado no localStorage');
+            window.location.href = '/';
+        } else {
+            console.log('✅ Token encontrado no localStorage:', token ? `${token.substring(0, 20)}...` : 'null');
+            
+            // Verificar se o token não expirou
+            try {
+                const tokenParts = token.split('.');
+                if (tokenParts.length === 3) {
+                    const payload = JSON.parse(atob(tokenParts[1]));
+                    const now = Math.floor(Date.now() / 1000);
+                    if (payload.exp && payload.exp < now) {
+                        console.log('❌ Token expirado');
+                        localStorage.removeItem('token');
+                        window.location.href = '/';
+                    } else {
+                        console.log('✅ Token válido, expira em:', new Date(payload.exp * 1000));
+                    }
+                }
+            } catch (e) {
+                console.log('⚠️ Erro ao verificar token:', e);
+            }
+        }
+        
+        // Inicializar página
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadAutomations();
+            await loadFlows();
+        });
+        
+        // ===== FUNÇÕES PRINCIPAIS =====
+        
+        async function loadAutomations() {
+            try {
+                console.log('🔄 Carregando sequências de automação...');
+                
+                // Usar API específica para automation_sequences
+                const response = await fetch('/api/automation-sequences', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    allAutomations = data.sequences;
+                    console.log(`✅ ${allAutomations.length} sequências de automação carregadas`);
+                    renderAutomations(allAutomations);
+                } else {
+                    console.error('❌ Erro na API:', data.message);
+                    allAutomations = [];
+                    renderAutomations([]);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar sequências de automação:', error);
+                allAutomations = [];
+                renderAutomations([]);
+            }
+        }
+        
+        async function loadFlows() {
+            try {
+                const response = await fetch('/api/flows', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    allFlows = data.data;
+                    console.log(`✅ ${allFlows.length} fluxos carregados para automação`);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar fluxos:', error);
+            }
+        }
+        
+        function renderAutomations(automations) {
+            const container = document.getElementById('automationContainer');
+            
+            if (automations.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-robot fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Nenhuma sequência de automação encontrada</h5>
+                            <p class="text-muted">Crie sua primeira sequência automatizada</p>
+                            <button class="btn btn-whatsapp" onclick="openCreateAutomationModal()">
+                                <i class="fas fa-plus me-2"></i>Criar Primeira Sequência
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            automations.forEach(automation => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4';
+                
+                // Usar dados reais da sequência de automação
+                const totalSteps = automation.total_steps || 0;
+                const isActive = automation.ativo === 1;
+                
+                col.innerHTML = `
+                    <div class="automation-card ${!isActive ? 'inactive' : ''}">
+                        <div class="automation-status">
+                            <span class="status-badge ${isActive ? 'status-active' : 'status-inactive'}">
+                                ${isActive ? 'Ativo' : 'Inativo'}
+                            </span>
+                        </div>
+                        
+                        <div class="automation-title">${automation.nome}</div>
+                        <div class="automation-category">${automation.categoria}</div>
+                        
+                        <div class="automation-description">
+                            <small class="text-muted">${automation.descricao || 'Sem descrição'}</small>
+                        </div>
+                        
+                        <div class="automation-steps">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="fw-bold text-muted">
+                                    <i class="fas fa-robot me-1"></i>
+                                    Sequência de Automação:
+                                </small>
+                            </div>
+                            <div class="step-item">
+                                <span><i class="fas fa-list-ol me-2"></i>${totalSteps} passo${totalSteps !== 1 ? 's' : ''} configurado${totalSteps !== 1 ? 's' : ''}</span>
+                                <span class="step-interval">Automático</span>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                Execução baseada em intervalos personalizados
+                            </small>
+                        </div>
+                        
+                        <div class="automation-actions">
+                            <button class="btn btn-outline-primary btn-sm" onclick="viewAutomation(${automation.id})" title="Visualizar">
+                                <i class="fas fa-eye"></i> Ver
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="editAutomation(${automation.id})" title="Editar">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm" onclick="toggleAutomation(${automation.id})" title="Ativar/Desativar">
+                                <i class="fas fa-power-off"></i> ${isActive ? 'Pausar' : 'Ativar'}
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteAutomation(${automation.id})" title="Excluir">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(col);
+            });
+            
+            console.log(`🔍 Exibindo: ${automations.length} sequências de automação`);
+        }
+        
+        function openCreateAutomationModal() {
+            currentAutomationId = null;
+            document.getElementById('modalTitle').textContent = 'Nova Sequência de Automação';
+            clearAutomationForm();
+            
+            // Restaurar o botão para "Criar"
+            const saveButton = document.querySelector('#automationModal .btn-whatsapp');
+            saveButton.innerHTML = '<i class="fas fa-save me-1"></i>Criar Sequência';
+            saveButton.setAttribute('onclick', 'saveAutomation()');
+            
+            const modal = new bootstrap.Modal(document.getElementById('automationModal'));
+            modal.show();
+        }
+        
+        function clearAutomationForm() {
+            document.getElementById('automationName').value = '';
+            document.getElementById('automationCategory').value = '';
+            document.getElementById('automationDescription').value = '';
+            document.getElementById('automationActive').checked = true;
+            
+            // Limpar passos
+            document.getElementById('stepsContainer').innerHTML = '';
+            stepCounter = 0;
+            
+            // Adicionar primeiro passo
+            addStep();
+        }
+        
+        function updateAllStepsCategory() {
+            const mainCategory = document.getElementById('automationCategory').value;
+            
+            if (mainCategory) {
+                // Atualizar todos os passos existentes com a categoria principal
+                const stepElements = document.querySelectorAll('.step-card');
+                
+                stepElements.forEach((step, index) => {
+                    const stepNumber = index + 1;
+                    const categorySelect = document.getElementById(`stepCategory-${stepNumber}`);
+                    
+                    if (categorySelect && categorySelect.value === '') {
+                        categorySelect.value = mainCategory;
+                        
+                        // Atualizar fluxos para a nova categoria
+                        setTimeout(() => {
+                            updateFlowsForStep(stepNumber);
+                        }, 100);
+                    }
+                });
+                
+                console.log(`✅ Categoria principal "${mainCategory}" aplicada aos passos vazios`);
+            }
+        }
+        
+        function updateFlowsForStep(stepNumber) {
+            const categorySelect = document.getElementById(`stepCategory-${stepNumber}`);
+            const flowSelect = document.getElementById(`flowId-${stepNumber}`);
+            
+            if (!categorySelect || !flowSelect) {
+                console.error(`❌ Elementos não encontrados para o passo ${stepNumber}`);
+                return;
+            }
+            
+            const selectedCategory = categorySelect.value;
+            console.log(`🔄 Atualizando fluxos para passo ${stepNumber}, categoria: "${selectedCategory}"`);
+            
+            // Limpar opções do fluxo
+            flowSelect.innerHTML = '<option value="">Selecione um fluxo</option>';
+            
+            if (selectedCategory) {
+                // Filtrar fluxos pela categoria selecionada
+                const filteredFlows = allFlows.filter(flow => flow.categoria === selectedCategory);
+                
+                filteredFlows.forEach(flow => {
+                    const option = document.createElement('option');
+                    option.value = flow.id;
+                    option.textContent = flow.secao;
+                    flowSelect.appendChild(option);
+                });
+                
+                console.log(`✅ Carregados ${filteredFlows.length} fluxos para categoria "${selectedCategory}" no passo ${stepNumber}`);
+                
+                if (filteredFlows.length === 0) {
+                    flowSelect.innerHTML = '<option value="">Nenhum fluxo encontrado para esta categoria</option>';
+                }
+            } else {
+                flowSelect.innerHTML = '<option value="">Primeiro selecione a categoria</option>';
+            }
+        }
+
+        function createStepHtml(stepNumber) {
+            return `
+                <div class="step-card step-item" id="step-${stepNumber}">
+                    <div class="step-header">
+                        <div class="d-flex align-items-center">
+                            <div class="step-number">${stepNumber}</div>
+                            <h6 class="ms-3 mb-0">Passo ${stepNumber}</h6>
+                        </div>
+                        ${stepNumber > 1 ? `
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeStep(${stepNumber})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Categoria</label>
+                            <select class="form-select step-categoria" id="stepCategory-${stepNumber}" onchange="updateFlowsForStep(${stepNumber})" required>
+                                <option value="">Selecione uma categoria</option>
+                                <option value="Gourmet">Gourmet</option>
+                                <option value="Pizza">Pizza</option>
+                                <option value="Vapor">Vapor</option>
+                                <option value="Amassadeira">Amassadeira</option>
+                                <option value="Home">Home</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fluxo</label>
+                            <select class="form-select step-flow" id="flowId-${stepNumber}" required>
+                                <option value="">Primeiro selecione a categoria</option>
+                            </select>
+                            <small class="text-muted">Enviará todas as mensagens do fluxo sequencialmente</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <label class="form-label">Intervalo de Tempo</label>
+                            <div class="time-input-group">
+                                <input type="number" class="form-control step-dias" id="intervalDays-${stepNumber}" 
+                                       min="0" value="0">
+                                <span class="time-label">dias</span>
+                                
+                                <input type="number" class="form-control step-horas" id="intervalHours-${stepNumber}" 
+                                       min="0" max="23" value="0">
+                                <span class="time-label">horas</span>
+                                
+                                <input type="number" class="form-control step-minutos" id="intervalMinutes-${stepNumber}" 
+                                       min="0" max="59" value="0">
+                                <span class="time-label">min</span>
+                            </div>
+                            <small class="text-muted">Tempo de espera desde o passo anterior</small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addStep() {
+            stepCounter++;
+            const stepsContainer = document.getElementById('stepsContainer');
+            
+            // Verificar categoria a ser herdada (passo anterior ou categoria principal)
+            let inheritedCategory = '';
+            
+            // Primeiro, tentar categoria do passo anterior
+            if (stepCounter > 1) {
+                const previousCategorySelect = document.getElementById(`stepCategory-${stepCounter - 1}`);
+                if (previousCategorySelect && previousCategorySelect.value) {
+                    inheritedCategory = previousCategorySelect.value;
+                }
+            }
+            
+            // Se não há passo anterior ou está vazio, usar categoria principal da sequência
+            if (!inheritedCategory) {
+                const mainCategorySelect = document.getElementById('automationCategory');
+                if (mainCategorySelect && mainCategorySelect.value) {
+                    inheritedCategory = mainCategorySelect.value;
+                }
+            }
+            
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'step-card step-item';
+            stepDiv.id = `step-${stepCounter}`;
+            
+            stepDiv.innerHTML = `
+                <div class="step-header">
+                    <div class="d-flex align-items-center">
+                        <div class="step-number">${stepCounter}</div>
+                        <h6 class="ms-3 mb-0">Passo ${stepCounter}</h6>
+                    </div>
+                    ${stepCounter > 1 ? `
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeStep(${stepCounter})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-select step-categoria" id="stepCategory-${stepCounter}" onchange="updateFlowsForStep(${stepCounter})" required>
+                            <option value="">Selecione uma categoria</option>
+                            <option value="Gourmet">Gourmet</option>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Vapor">Vapor</option>
+                            <option value="Amassadeira">Amassadeira</option>
+                            <option value="Home">Home</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Fluxo</label>
+                        <select class="form-select step-flow" id="flowId-${stepCounter}" required>
+                            <option value="">Primeiro selecione a categoria</option>
+                        </select>
+                        <small class="text-muted">Enviará todas as mensagens do fluxo sequencialmente</small>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Intervalo de Tempo</label>
+                        <div class="time-input-group">
+                            <input type="number" class="form-control step-dias" id="intervalDays-${stepCounter}" 
+                                   min="0" value="0">
+                            <span class="time-label">dias</span>
+                            
+                            <input type="number" class="form-control step-horas" id="intervalHours-${stepCounter}" 
+                                   min="0" max="23" value="0">
+                            <span class="time-label">horas</span>
+                            
+                            <input type="number" class="form-control step-minutos" id="intervalMinutes-${stepCounter}" 
+                                   min="0" max="59" value="0">
+                            <span class="time-label">min</span>
+                        </div>
+                        <small class="text-muted">Tempo de espera desde o passo anterior</small>
+                    </div>
+                </div>
+            `;
+            
+            stepsContainer.appendChild(stepDiv);
+            
+            // Se há categoria herdada, defini-la automaticamente
+            if (inheritedCategory) {
+                const newCategorySelect = document.getElementById(`stepCategory-${stepCounter}`);
+                if (newCategorySelect) {
+                    newCategorySelect.value = inheritedCategory;
+                    
+                    // Atualizar fluxos para a categoria selecionada
+                    setTimeout(() => {
+                        updateFlowsForStep(stepCounter);
+                    }, 100);
+                    
+                    console.log(`✅ Categoria "${inheritedCategory}" herdada para o Passo ${stepCounter}`);
+                }
+            }
+            
+            // Adicionar event listeners para validação em tempo real dos campos do passo
+            document.getElementById(`stepCategory-${stepCounter}`)?.addEventListener('change', function() {
+                clearFieldError(`stepCategory-${stepCounter}`);
+            });
+            
+            document.getElementById(`flowId-${stepCounter}`)?.addEventListener('change', function() {
+                clearFieldError(`flowId-${stepCounter}`);
+            });
+        }
+        
+        function removeStep(stepNumber) {
+            const stepElement = document.getElementById(`step-${stepNumber}`);
+            if (stepElement) {
+                stepElement.remove();
+                renumberSteps();
+            }
+        }
+        
+        function renumberSteps() {
+            const steps = document.querySelectorAll('.step-card');
+            steps.forEach((step, index) => {
+                const newNumber = index + 1;
+                step.id = `step-${newNumber}`;
+                
+                // Atualizar número visual
+                const numberElement = step.querySelector('.step-number');
+                if (numberElement) {
+                    numberElement.textContent = newNumber;
+                }
+                
+                // Atualizar título
+                const titleElement = step.querySelector('h6');
+                if (titleElement) {
+                    titleElement.textContent = `Passo ${newNumber}`;
+                }
+                
+                // Atualizar IDs dos campos
+                step.querySelectorAll('[id]').forEach(element => {
+                    const oldId = element.id;
+                    const baseName = oldId.split('-')[0];
+                    element.id = `${baseName}-${newNumber}`;
+                    
+                    // Atualizar onchange para categoria
+                    if (baseName === 'stepCategory') {
+                        element.setAttribute('onchange', `updateFlowsForStep(${newNumber})`);
+                    }
+                });
+                
+                // Todos os passos podem ter tempo editado, padrão é 0
+                step.querySelectorAll('input[type="number"]').forEach(input => {
+                    input.disabled = false;
+                    if (input.value === '' || input.value === undefined) {
+                        input.value = '0';
+                    }
+                });
+            });
+            
+            stepCounter = steps.length;
+        }
+        
+        // ===== FUNÇÕES DE VALIDAÇÃO VISUAL =====
+        
+        function clearFieldError(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.classList.remove('field-error');
+                
+                // Remover mensagem de erro se existir
+                const errorMsg = field.parentNode.querySelector('.field-error-text');
+                if (errorMsg) {
+                    errorMsg.remove();
+                }
+                
+                // Remover classe de erro do label se existir
+                const label = field.parentNode.querySelector('label');
+                if (label) {
+                    label.classList.remove('field-error-label');
+                }
+            }
+        }
+        
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                // Adicionar classe de erro ao campo
+                field.classList.add('field-error');
+                
+                // Adicionar classe de erro ao label
+                const label = field.parentNode.querySelector('label');
+                if (label) {
+                    label.classList.add('field-error-label');
+                }
+                
+                // Remover mensagem de erro anterior se existir
+                const existingError = field.parentNode.querySelector('.field-error-text');
+                if (existingError) {
+                    existingError.remove();
+                }
+                
+                // Adicionar nova mensagem de erro
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error-text';
+                errorDiv.textContent = message;
+                field.parentNode.appendChild(errorDiv);
+                
+                // Animar campo com shake
+                field.classList.add('field-error');
+                setTimeout(() => {
+                    field.classList.remove('field-error');
+                }, 600);
+                
+                // Focar no primeiro campo com erro
+                field.focus();
+            }
+        }
+        
+        function clearAllFieldErrors() {
+            // Limpar erros dos campos principais
+            clearFieldError('automationName');
+            clearFieldError('automationCategory');
+            
+            // Limpar erros dos passos
+            const stepElements = document.querySelectorAll('.step-card');
+            stepElements.forEach((stepElement, index) => {
+                const stepNumber = index + 1;
+                clearFieldError(`stepCategory-${stepNumber}`);
+                clearFieldError(`flowId-${stepNumber}`);
+            });
+        }
+        
+        async function saveAutomation() {
+            try {
+                console.log('💾 Salvando sequência de automação...');
+                
+                // Limpar erros anteriores
+                clearAllFieldErrors();
+                
+                // Coletar dados básicos
+                const automationData = {
+                    nome: document.getElementById('automationName').value.trim(),
+                    categoria: document.getElementById('automationCategory').value,
+                    descricao: document.getElementById('automationDescription').value.trim(),
+                    ativo: document.getElementById('automationActive').checked ? 1 : 0,
+                    steps: []
+                };
+                
+                let hasErrors = false;
+                
+                // Validação básica
+                if (!automationData.nome) {
+                    showFieldError('automationName', 'Por favor, preencha o nome da sequência');
+                    hasErrors = true;
+                }
+                
+                if (!automationData.categoria) {
+                    showFieldError('automationCategory', 'Por favor, selecione uma categoria');
+                    hasErrors = true;
+                }
+                
+                // Coletar dados dos passos
+                const stepElements = document.querySelectorAll('.step-card');
+                
+                if (stepElements.length === 0) {
+                    // Para este caso, vamos mostrar um alerta pois não há campo específico para destacar
+                    alert('Adicione pelo menos um passo à sequência');
+                    return;
+                }
+                
+                for (let i = 0; i < stepElements.length; i++) {
+                    const stepNumber = i + 1;
+                    const stepCategory = document.getElementById(`stepCategory-${stepNumber}`)?.value;
+                    const flowId = document.getElementById(`flowId-${stepNumber}`)?.value;
+                    const intervalDays = parseInt(document.getElementById(`intervalDays-${stepNumber}`)?.value) || 0;
+                    const intervalHours = parseInt(document.getElementById(`intervalHours-${stepNumber}`)?.value) || 0;
+                    const intervalMinutes = parseInt(document.getElementById(`intervalMinutes-${stepNumber}`)?.value) || 0;
+                    
+                    if (!stepCategory) {
+                        showFieldError(`stepCategory-${stepNumber}`, `Selecione uma categoria para o Passo ${stepNumber}`);
+                        hasErrors = true;
+                    }
+                    
+                    if (!flowId) {
+                        showFieldError(`flowId-${stepNumber}`, `Selecione um fluxo para o Passo ${stepNumber}`);
+                        hasErrors = true;
+                    }
+                    
+                    // Adicionar passo aos dados (mesmo com erro, para manter a estrutura)
+                    automationData.steps.push({
+                        step_order: stepNumber,
+                        categoria: stepCategory,
+                        flow_id: flowId,
+                        mensagem_numero: 1, // Sempre começa pela mensagem 1
+                        intervalo_dias: intervalDays,
+                        intervalo_horas: intervalHours,
+                        intervalo_minutos: intervalMinutes
+                    });
+                    
+                }
+                
+                // Se há erros, parar aqui
+                if (hasErrors) {
+                    return;
+                }
+                
+                console.log('📋 Dados da sequência:', automationData);
+                
+                // Salvar via API
+                const url = currentAutomationId ? `/api/automation-sequences/${currentAutomationId}` : '/api/automation-sequences';
+                const method = currentAutomationId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(automationData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Sequência salva com sucesso');
+                    
+                    // Remover foco do botão antes de fechar o modal
+                    const saveButton = document.querySelector('#automationModal .btn-whatsapp');
+                    if (saveButton) {
+                        saveButton.blur();
+                    }
+                    
+                    // Fechar modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('automationModal'));
+                    modal.hide();
+                    
+                    // Recarregar lista
+                    await loadAutomations();
+                } else {
+                    alert('❌ Erro ao salvar sequência: ' + data.message);
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao salvar automação:', error);
+                alert('Erro ao salvar sequência de automação: ' + error.message);
+            }
+        }
+        
+        // ===== FILTROS =====
+        
+        function applyFilters() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const textFilter = document.getElementById('textFilter').value.toLowerCase();
+            
+            let filteredAutomations = allAutomations;
+            
+            // Filtro por categoria
+            if (categoryFilter) {
+                filteredAutomations = filteredAutomations.filter(auto => auto.categoria === categoryFilter);
+            }
+            
+            // Filtro por status (simulado - todas ativas por enquanto)
+            if (statusFilter) {
+                // Por enquanto todas são ativas
+            }
+            
+            // Filtro por texto
+            if (textFilter) {
+                filteredAutomations = filteredAutomations.filter(auto => {
+                    return (auto.secao && auto.secao.toLowerCase().includes(textFilter)) ||
+                           (auto.categoria && auto.categoria.toLowerCase().includes(textFilter));
+                });
+            }
+            
+            renderAutomations(filteredAutomations);
+        }
+        
+        function clearFilters() {
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('textFilter').value = '';
+            applyFilters();
+        }
+        
+        // ===== AÇÕES =====
+        
+        async function viewAutomation(automationId) {
+            try {
+                console.log('👁️ Visualizando sequência de automação:', automationId);
+                
+                // Buscar detalhes completos da sequência
+                const response = await fetch(`/api/automation-sequences/${automationId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    alert('Erro ao carregar sequência: ' + data.message);
+                    return;
+                }
+                
+                const automation = data.data;
+                const steps = automation.steps || [];
+                
+                let content = `
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <h6 class="fw-bold text-primary">Nome</h6>
+                            <span class="text-dark">${automation.nome}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="fw-bold text-primary">Categoria</h6>
+                            <span class="badge bg-primary">${automation.categoria}</span>
+                        </div>
+                        <div class="col-md-4">
+                            <h6 class="fw-bold text-primary">Status</h6>
+                            <span class="badge ${automation.ativo ? 'bg-success' : 'bg-danger'}">
+                                ${automation.ativo ? 'Ativo' : 'Inativo'}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    ${automation.descricao ? `
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="fw-bold text-primary">Descrição</h6>
+                                <p class="text-muted">${automation.descricao}</p>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <h6 class="fw-bold text-primary mb-3">
+                        <i class="fas fa-clock me-2"></i>
+                        Cronograma de Automação (${steps.length} passos):
+                    </h6>
+                    <div class="automation-steps">
+                `;
+                
+                if (steps.length === 0) {
+                    content += `
+                        <div class="text-center py-3">
+                            <i class="fas fa-exclamation-circle fa-2x text-warning mb-2"></i>
+                            <p class="text-muted">Nenhum passo configurado para esta sequência</p>
+                        </div>
+                    `;
+                } else {
+                    steps.forEach((step, index) => {
+                        let intervalText = 'Imediato';
+                        if (step.intervalo_dias > 0 || step.intervalo_horas > 0 || step.intervalo_minutos > 0) {
+                            const parts = [];
+                            if (step.intervalo_dias > 0) parts.push(`${step.intervalo_dias} dia${step.intervalo_dias > 1 ? 's' : ''}`);
+                            if (step.intervalo_horas > 0) parts.push(`${step.intervalo_horas} hora${step.intervalo_horas > 1 ? 's' : ''}`);
+                            if (step.intervalo_minutos > 0) parts.push(`${step.intervalo_minutos} min`);
+                            intervalText = parts.join(' ');
+                        }
+                        
+                        content += `
+                            <div class="step-item">
+                                <div>
+                                    <strong>Passo ${step.step_order}:</strong><br>
+                                    <small>
+                                        Categoria: ${step.flow_categoria || step.categoria || 'N/A'}<br>
+                                        Fluxo: ${step.flow_secao || 'N/A'}<br>
+                                        <em>Enviará todas as mensagens do fluxo sequencialmente</em>
+                                    </small>
+                                </div>
+                                <span class="step-interval">${intervalText}</span>
+                            </div>
+                        `;
+                    });
+                }
+                
+                content += '</div>';
+                
+                document.getElementById('viewModalTitle').textContent = `${automation.nome}`;
+                document.getElementById('viewAutomationContent').innerHTML = content;
+                
+                currentAutomationId = automationId;
+                
+                const modal = new bootstrap.Modal(document.getElementById('viewAutomationModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('❌ Erro ao visualizar automação:', error);
+                alert('Erro ao carregar sequência');
+            }
+        }
+        
+        function editFromView() {
+            // Remover foco do botão antes de fechar o modal
+            const editButton = document.querySelector('#viewAutomationModal .btn-success');
+            if (editButton) {
+                editButton.blur();
+            }
+            
+            const viewModal = bootstrap.Modal.getInstance(document.getElementById('viewAutomationModal'));
+            viewModal.hide();
+            
+            setTimeout(() => {
+                editAutomation(currentAutomationId);
+            }, 300);
+        }
+        
+        async function editAutomation(automationId) {
+            try {
+                console.log('📝 Carregando sequência para edição:', automationId);
+                console.log('📝 Token disponível:', token ? 'SIM' : 'NÃO');
+                
+                // Buscar dados da sequência
+                const response = await fetch(`/api/automation-sequences/${automationId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                console.log('📝 Response status:', response.status);
+                console.log('📝 Response ok:', response.ok);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('❌ Erro na resposta:', errorText);
+                    throw new Error(`Erro ao carregar sequência: ${response.status} - ${errorText}`);
+                }
+                
+                const result = await response.json();
+                if (!result.success) {
+                    throw new Error(result.message || 'Erro ao carregar sequência');
+                }
+                
+                const automation = result.data;
+                console.log('✅ Sequência carregada para edição:', automation);
+                console.log('📋 Steps da sequência:', automation.steps);
+                
+                // Mostrar o modal primeiro para garantir que os elementos existam
+                const modal = new bootstrap.Modal(document.getElementById('automationModal'));
+                modal.show();
+                
+                // Aguardar um pouco para o modal carregar completamente
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Preencher o modal com os dados da sequência
+                currentAutomationId = automationId;
+                
+                // Verificar se os elementos existem
+                const modalTitle = document.getElementById('modalTitle');
+                const nameField = document.getElementById('automationName');
+                const descField = document.getElementById('automationDescription');
+                const categoryField = document.getElementById('automationCategory');
+                
+                if (!modalTitle || !nameField || !descField || !categoryField) {
+                    throw new Error('Elementos do modal não encontrados. Modal pode não estar carregado.');
+                }
+                
+                modalTitle.textContent = 'Editar Sequência de Automação';
+                nameField.value = automation.nome || '';
+                descField.value = automation.descricao || '';
+                categoryField.value = automation.categoria || '';
+                
+                // Limpar passos existentes
+                const stepsContainer = document.getElementById('stepsContainer');
+                if (!stepsContainer) {
+                    throw new Error('Elemento stepsContainer não encontrado. Verifique se o modal está carregado.');
+                }
+                stepsContainer.innerHTML = '';
+                stepCounter = 0;
+                
+                // Carregar passos da sequência
+                if (automation.steps && automation.steps.length > 0) {
+                    console.log(`🔄 Processando ${automation.steps.length} passos`);
+                    
+                    for (const step of automation.steps) {
+                        stepCounter++;
+                        console.log(`📝 Processando passo ${stepCounter}:`, step);
+                        
+                        const stepHtml = createStepHtml(stepCounter);
+                        stepsContainer.insertAdjacentHTML('beforeend', stepHtml);
+                        
+                        // Preencher dados do passo
+                        const stepDiv = stepsContainer.lastElementChild;
+                        
+                        // Definir categoria primeiro
+                        const categoriaSelect = stepDiv.querySelector('.step-categoria');
+                        const categoria = step.categoria || step.flow_categoria || '';
+                        console.log(`🏷️ Definindo categoria para passo ${stepCounter}: "${categoria}"`);
+                        categoriaSelect.value = categoria;
+                        
+                        // Definir intervalos de tempo
+                        stepDiv.querySelector('.step-dias').value = step.intervalo_dias || 0;
+                        stepDiv.querySelector('.step-horas').value = step.intervalo_horas || 0;
+                        stepDiv.querySelector('.step-minutos').value = step.intervalo_minutos || 0;
+                        
+                        // Atualizar fluxos para a categoria selecionada e depois definir o fluxo
+                        console.log(`🔄 Chamando updateFlowsForStep(${stepCounter})`);
+                        updateFlowsForStep(stepCounter);
+                        
+                        // Aguardar os fluxos carregarem e então definir o fluxo selecionado
+                        setTimeout((stepData) => {
+                            const flowSelect = stepDiv.querySelector('.step-flow');
+                            console.log(`🎯 Definindo fluxo para passo ${stepCounter}: ID="${stepData.flow_id}"`);
+                            flowSelect.value = stepData.flow_id || '';
+                            console.log(`✅ Passo ${stepCounter}: Categoria="${stepData.categoria}", Fluxo ID="${stepData.flow_id}"`);
+                            console.log(`🔍 Valor atual do select: "${flowSelect.value}"`);
+                        }, 200, { flow_id: step.flow_id, categoria: categoria });
+                    }
+                } else {
+                    // Se não há passos, adicionar um passo vazio
+                    addStep();
+                }
+                
+                // Alterar o botão de salvar para "Atualizar"
+                const saveButton = document.querySelector('#automationModal .btn-whatsapp');
+                if (!saveButton) {
+                    throw new Error('Botão de salvar não encontrado no modal');
+                }
+                saveButton.innerHTML = '<i class="fas fa-save me-1"></i>Atualizar Sequência';
+                saveButton.setAttribute('onclick', 'updateAutomation()');
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar sequência para edição:', error);
+                console.error('❌ Detalhes do erro:', {
+                    message: error.message,
+                    stack: error.stack,
+                    automationId: automationId
+                });
+                alert('Erro ao carregar sequência para edição: ' + error.message);
+            }
+        }
+        
+        async function updateAutomation() {
+            try {
+                console.log('💾 Atualizando sequência de automação...');
+                clearAllFieldErrors();
+                
+                // Coletar dados do formulário
+                const nome = document.getElementById('automationName').value.trim();
+                const descricao = document.getElementById('automationDescription').value.trim();
+                const categoria = document.getElementById('automationCategory').value;
+                const ativo = 1; // Sempre ativo por padrão
+                
+                // Validações
+                let hasErrors = false;
+                
+                if (!nome) {
+                    showFieldError('automationName', 'Nome é obrigatório');
+                    hasErrors = true;
+                }
+                
+                if (!categoria) {
+                    showFieldError('automationCategory', 'Categoria é obrigatória');
+                    hasErrors = true;
+                }
+                
+                // Coletar dados dos passos
+                const steps = [];
+                const stepsContainer = document.getElementById('stepsContainer');
+                const stepDivs = stepsContainer.querySelectorAll('.step-item');
+                
+                if (stepDivs.length === 0) {
+                    alert('É necessário adicionar pelo menos um passo');
+                    return;
+                }
+                
+                stepDivs.forEach((stepDiv, index) => {
+                    const stepCategoria = stepDiv.querySelector('.step-categoria').value;
+                    const flowId = stepDiv.querySelector('.step-flow').value;
+                    const dias = parseInt(stepDiv.querySelector('.step-dias').value) || 0;
+                    const horas = parseInt(stepDiv.querySelector('.step-horas').value) || 0;
+                    const minutos = parseInt(stepDiv.querySelector('.step-minutos').value) || 0;
+                    
+                    console.log(`📝 Coletando dados do Passo ${index + 1}:`, {
+                        stepCategoria,
+                        flowId,
+                        dias,
+                        horas,
+                        minutos
+                    });
+                    
+                    if (!flowId) {
+                        showFieldError(stepDiv.querySelector('.step-flow'), `Fluxo é obrigatório no passo ${index + 1}`);
+                        hasErrors = true;
+                    }
+                    
+                    steps.push({
+                        step_order: index + 1,
+                        categoria: stepCategoria,
+                        flow_id: flowId,
+                        mensagem_numero: 1,
+                        intervalo_dias: dias,
+                        intervalo_horas: horas,
+                        intervalo_minutos: minutos
+                    });
+                });
+                
+                if (hasErrors) {
+                    return;
+                }
+                
+                const sequenceData = {
+                    nome,
+                    descricao,
+                    categoria,
+                    ativo,
+                    steps
+                };
+                
+                console.log('📋 Dados da sequência para atualização:', sequenceData);
+                
+                // Fazer requisição para atualizar
+                const response = await fetch(`/api/automation-sequences/${currentAutomationId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(sequenceData)
+                });
+                
+                const result = await response.json();
+                console.log('📋 Resposta do servidor:', result);
+                
+                if (result.success) {
+                    console.log('✅ Sequência atualizada com sucesso');
+                    
+                    // Remover foco do botão antes de fechar o modal
+                    const saveButton = document.querySelector('#automationModal .btn-whatsapp');
+                    if (saveButton) {
+                        saveButton.blur();
+                    }
+                    
+                    // Fechar modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('automationModal'));
+                    modal.hide();
+                    
+                    // Limpar formulário
+                    clearAutomationForm();
+                    
+                    // Recarregar lista
+                    await loadAutomations();
+                    
+                    alert('✅ Sequência atualizada com sucesso!');
+                } else {
+                    console.error('❌ Erro ao atualizar sequência:', result.message);
+                    alert('❌ Erro ao atualizar sequência: ' + result.message);
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao atualizar sequência:', error);
+                alert('❌ Erro ao atualizar sequência: ' + error.message);
+            }
+        }
+        
+        async function toggleAutomation(automationId) {
+            try {
+                console.log('🔄 Alternando status da sequência:', automationId);
+                
+                const response = await fetch(`/api/automation-sequences/${automationId}/toggle`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Status alterado com sucesso');
+                    
+                    // Recarregar lista
+                    await loadAutomations();
+                } else {
+                    alert('❌ Erro ao alterar status: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao alterar status:', error);
+                alert('❌ Erro ao alterar status da sequência');
+            }
+        }
+        
+        async function deleteAutomation(automationId) {
+            try {
+                const automation = allAutomations.find(a => a.id == automationId);
+                const automationName = automation ? automation.nome : `ID ${automationId}`;
+                
+                const confirmDelete = confirm(`Tem certeza que deseja excluir a sequência:\n"${automationName}"?\n\nEsta ação não pode ser desfeita.`);
+                
+                if (!confirmDelete) {
+                    console.log('🚫 Exclusão cancelada pelo usuário');
+                    return;
+                }
+                
+                console.log('🗑️ Excluindo sequência de automação:', automationId);
+                
+                const response = await fetch(`/api/automation-sequences/${automationId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Sequência excluída com sucesso');
+                    
+                    // Recarregar lista
+                    await loadAutomations();
+                } else {
+                    alert('❌ Erro ao excluir sequência: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao excluir sequência:', error);
+                alert('❌ Erro ao excluir sequência');
+            }
+        }
+        
+        // Adicionar event listeners para filtros e validação
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('categoryFilter').addEventListener('change', applyFilters);
+            document.getElementById('statusFilter').addEventListener('change', applyFilters);
+            
+            document.getElementById('textFilter').addEventListener('input', function() {
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(applyFilters, 500);
+            });
+            
+            // Event listeners para validação em tempo real
+            document.getElementById('automationName')?.addEventListener('input', function() {
+                clearFieldError('automationName');
+            });
+            
+            document.getElementById('automationCategory')?.addEventListener('change', function() {
+                clearFieldError('automationCategory');
+            });
+        });
+        
+        // Event listener para categoria principal (quando modal estiver aberto)
+        document.addEventListener('shown.bs.modal', function (event) {
+            if (event.target.id === 'automationModal') {
+                // Adicionar listener para categoria principal
+                const mainCategorySelect = document.getElementById('automationCategory');
+                if (mainCategorySelect) {
+                    mainCategorySelect.addEventListener('change', updateAllStepsCategory);
+                }
+            }
+        });
+    </script>
+    
+    </div> <!-- Fechamento main-content -->
+</body>
+</html>

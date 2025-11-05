@@ -1,0 +1,235 @@
+global:
+  # Configurações globais do Alertmanager
+  smtp_smarthost: 'localhost:587'
+  smtp_from: 'alerts@whatsapp-multiuser.local'
+  smtp_auth_username: 'alerts@whatsapp-multiuser.local'
+  smtp_auth_password: 'password'
+  smtp_require_tls: false
+  
+  # Slack (opcional)
+  slack_api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+  
+  # Discord (opcional)
+  discord_api_url: 'https://discord.com/api/webhooks/YOUR/DISCORD/WEBHOOK'
+  
+  # Webhook para notificações customizadas
+  webhook_url: 'http://api:4000/api/alerts/webhook'
+
+# Configuração de templates
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# Configuração de roteamento de alertas
+route:
+  group_by: ['alertname', 'service', 'severity']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'default-receiver'
+  routes:
+    # Alertas críticos - notificação imediata
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 5s
+      repeat_interval: 30m
+      routes:
+        - match:
+            service: whatsapp
+          receiver: 'whatsapp-critical'
+        - match:
+            service: database
+          receiver: 'database-critical'
+        - match:
+            service: redis
+          receiver: 'redis-critical'
+    
+    # Alertas de warning - notificação agrupada
+    - match:
+        severity: warning
+      receiver: 'warning-alerts'
+      group_interval: 30m
+      repeat_interval: 2h
+    
+    # Alertas de info - notificação diária
+    - match:
+        severity: info
+      receiver: 'info-alerts'
+      group_interval: 1h
+      repeat_interval: 24h
+
+# Configuração de inibição (supressão de alertas)
+inhibit_rules:
+  # Suprimir alertas de warning quando há alertas críticos do mesmo serviço
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['service', 'instance']
+  
+  # Suprimir alertas de info quando há alertas de warning do mesmo serviço
+  - source_match:
+      severity: 'warning'
+    target_match:
+      severity: 'info'
+    equal: ['service', 'instance']
+
+# Configuração de receivers (destinatários)
+receivers:
+  # Receiver padrão
+  - name: 'default-receiver'
+    webhook_configs:
+      - url: 'http://api:4000/api/alerts/webhook'
+        send_resolved: true
+        http_config:
+          bearer_token: 'your-webhook-token'
+        title: '{{ template "custom.title" . }}'
+        text: '{{ template "custom.text" . }}'
+
+  # Alertas críticos
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'admin@whatsapp-multiuser.local'
+        subject: '🚨 CRÍTICO: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          **Alerta:** {{ .Annotations.summary }}
+          **Descrição:** {{ .Annotations.description }}
+          **Serviço:** {{ .Labels.service }}
+          **Severidade:** {{ .Labels.severity }}
+          **Instância:** {{ .Labels.instance }}
+          **Hora:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ if .Annotations.runbook_url }}
+          **Runbook:** {{ .Annotations.runbook_url }}
+          {{ end }}
+          ---
+          {{ end }}
+        headers:
+          X-Priority: '1'
+    slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+        channel: '#alerts-critical'
+        title: '🚨 CRÍTICO: {{ .GroupLabels.alertname }}'
+        text: |
+          {{ range .Alerts }}
+          *Alerta:* {{ .Annotations.summary }}
+          *Serviço:* {{ .Labels.service }}
+          *Instância:* {{ .Labels.instance }}
+          {{ if .Annotations.runbook_url }}
+          *Runbook:* {{ .Annotations.runbook_url }}
+          {{ end }}
+          {{ end }}
+        send_resolved: true
+    webhook_configs:
+      - url: 'http://api:4000/api/alerts/webhook'
+        send_resolved: true
+
+  # Alertas críticos específicos do WhatsApp
+  - name: 'whatsapp-critical'
+    email_configs:
+      - to: 'whatsapp-team@whatsapp-multiuser.local'
+        subject: '🚨 WhatsApp Crítico: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          **WhatsApp Alert:** {{ .Annotations.summary }}
+          **Descrição:** {{ .Annotations.description }}
+          **Instância:** {{ .Labels.instance }}
+          **Hora:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ if .Annotations.runbook_url }}
+          **Runbook:** {{ .Annotations.runbook_url }}
+          {{ end }}
+          ---
+          {{ end }}
+    slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+        channel: '#whatsapp-alerts'
+        title: '🚨 WhatsApp Crítico'
+        text: |
+          {{ range .Alerts }}
+          *WhatsApp:* {{ .Annotations.summary }}
+          *Instância:* {{ .Labels.instance }}
+          {{ end }}
+
+  # Alertas críticos do banco de dados
+  - name: 'database-critical'
+    email_configs:
+      - to: 'dba@whatsapp-multiuser.local'
+        subject: '🚨 Database Crítico: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          **Database Alert:** {{ .Annotations.summary }}
+          **Descrição:** {{ .Annotations.description }}
+          **Instância:** {{ .Labels.instance }}
+          **Hora:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ if .Annotations.runbook_url }}
+          **Runbook:** {{ .Annotations.runbook_url }}
+          {{ end }}
+          ---
+          {{ end }}
+
+  # Alertas críticos do Redis
+  - name: 'redis-critical'
+    email_configs:
+      - to: 'redis-team@whatsapp-multiuser.local'
+        subject: '🚨 Redis Crítico: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          **Redis Alert:** {{ .Annotations.summary }}
+          **Descrição:** {{ .Annotations.description }}
+          **Instância:** {{ .Labels.instance }}
+          **Hora:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ if .Annotations.runbook_url }}
+          **Runbook:** {{ .Annotations.runbook_url }}
+          {{ end }}
+          ---
+          {{ end }}
+
+  # Alertas de warning
+  - name: 'warning-alerts'
+    email_configs:
+      - to: 'devops@whatsapp-multiuser.local'
+        subject: '⚠️ Warning: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          **Warning:** {{ .Annotations.summary }}
+          **Descrição:** {{ .Annotations.description }}
+          **Serviço:** {{ .Labels.service }}
+          **Instância:** {{ .Labels.instance }}
+          **Hora:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ if .Annotations.runbook_url }}
+          **Runbook:** {{ .Annotations.runbook_url }}
+          {{ end }}
+          ---
+          {{ end }}
+    slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+        channel: '#alerts-warning'
+        title: '⚠️ Warning: {{ .GroupLabels.alertname }}'
+        text: |
+          {{ range .Alerts }}
+          *Warning:* {{ .Annotations.summary }}
+          *Serviço:* {{ .Labels.service }}
+          *Instância:* {{ .Labels.instance }}
+          {{ end }}
+
+  # Alertas informativos
+  - name: 'info-alerts'
+    email_configs:
+      - to: 'monitoring@whatsapp-multiuser.local'
+        subject: 'ℹ️ Info: {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          **Info:** {{ .Annotations.summary }}
+          **Descrição:** {{ .Annotations.description }}
+          **Serviço:** {{ .Labels.service }}
+          **Instância:** {{ .Labels.instance }}
+          **Hora:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          ---
+          {{ end }}
+
+  # Receiver para teste (sem notificações externas)
+  - name: 'test-receiver'
+    webhook_configs:
+      - url: 'http://api:4000/api/alerts/test'
+        send_resolved: true
+

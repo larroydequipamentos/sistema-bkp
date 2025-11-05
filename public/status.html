@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status do Sistema - WhatsApp Multi-Usuário</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- CSS Personalizado -->
+    <style>
+        :root {
+            --whatsapp-green: #25d366;
+            --whatsapp-dark: #128c7e;
+            --whatsapp-light: #dcf8c6;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .btn-whatsapp {
+            background-color: var(--whatsapp-green);
+            border-color: var(--whatsapp-green);
+            color: white;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: var(--whatsapp-dark);
+            border-color: var(--whatsapp-dark);
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            border-radius: 12px 12px 0 0 !important;
+            border-bottom: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .status-card {
+            min-height: 200px;
+        }
+        
+        .status-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stats-card:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.05);
+        }
+        
+        .qr-code-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .loading-pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        .sidebar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            z-index: 1000;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-container {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+                padding: 15px;
+            }
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar-container">
+        <div id="sidebar-placeholder">
+            <!-- Sidebar será carregado aqui -->
+        </div>
+    </div>
+    
+    <!-- Conteúdo Principal -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- Cabeçalho -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">
+                                <i class="fas fa-heartbeat me-2 text-danger"></i>
+                                Status do Sistema
+                            </h2>
+                            <p class="text-muted mb-0">Monitoramento em tempo real do WhatsApp e banco de dados</p>
+                        </div>
+                        <button class="btn btn-outline-primary" onclick="refreshAllStatus()">
+                            <i class="fas fa-sync-alt me-1"></i>Atualizar Tudo
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status Cards -->
+            <div class="row mb-4">
+                <!-- Status do WhatsApp -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card status-card">
+                        <div class="card-header bg-success text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fab fa-whatsapp me-2"></i>WhatsApp Web
+                                </h5>
+                                <span class="status-badge bg-light text-dark" id="whatsappStatusBadge">
+                                    <i class="fas fa-spinner fa-spin me-1"></i>Verificando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <div id="whatsappStatusContent">
+                                <div class="loading-pulse">
+                                    <i class="fas fa-spinner fa-spin status-icon text-muted"></i>
+                                    <p class="text-muted">Verificando status do WhatsApp...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status do Banco de Dados -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card status-card">
+                        <div class="card-header bg-info text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-database me-2"></i>Banco de Dados
+                                </h5>
+                                <span class="status-badge bg-light text-dark" id="databaseStatusBadge">
+                                    <i class="fas fa-spinner fa-spin me-1"></i>Verificando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <div id="databaseStatusContent">
+                                <div class="loading-pulse">
+                                    <i class="fas fa-spinner fa-spin status-icon text-muted"></i>
+                                    <p class="text-muted">Verificando conexão com o banco...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- QR Code Card (Oculto por padrão) -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card" id="qrCodeCard" style="display: none;">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="fas fa-qrcode me-2"></i>Conectar WhatsApp
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <p class="mb-4">Escaneie o QR Code abaixo com seu WhatsApp para conectar ao sistema:</p>
+                            <div class="d-flex justify-content-center">
+                                <div class="qr-code-container" id="qrCodeContainer">
+                                    <!-- QR Code será inserido aqui -->
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="btn btn-whatsapp me-2" onclick="generateNewQR()">
+                                    <i class="fas fa-sync-alt me-1"></i>Gerar Novo QR Code
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="hideQRCode()">
+                                    <i class="fas fa-times me-1"></i>Ocultar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estatísticas do Sistema -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i>Estatísticas do Sistema
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card border rounded p-3 h-100">
+                                        <div class="metric-value text-primary" id="totalConversations">-</div>
+                                        <div class="metric-label">Conversas Ativas</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card border rounded p-3 h-100">
+                                        <div class="metric-value text-success" id="totalMessages">-</div>
+                                        <div class="metric-label">Total Mensagens</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card border rounded p-3 h-100">
+                                        <div class="metric-value text-warning" id="totalFlows">-</div>
+                                        <div class="metric-label">Fluxos Criados</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stats-card border rounded p-3 h-100">
+                                        <div class="metric-value text-info" id="automationStatus">-</div>
+                                        <div class="metric-label">Automação</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Informações do Sistema -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-server me-2"></i>Informações do Servidor
+                            </h5>
+                        </div>
+                        <div class="card-body" id="serverInfo">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>Uptime:</strong>
+                                </div>
+                                <div class="col-sm-6" id="serverUptime">
+                                    Calculando...
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>Versão Node.js:</strong>
+                                </div>
+                                <div class="col-sm-6" id="nodeVersion">
+                                    -
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>Última Atualização:</strong>
+                                </div>
+                                <div class="col-sm-6" id="lastUpdate">
+                                    -
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-cogs me-2"></i>Configurações Ativas
+                            </h5>
+                        </div>
+                        <div class="card-body" id="activeConfig">
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>Auto Resposta:</strong>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span class="badge bg-success">Ativa</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>Scheduler:</strong>
+                                </div>
+                                <div class="col-sm-6" id="schedulerStatus">
+                                    <span class="badge bg-success">Rodando</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <strong>WebSocket:</strong>
+                                </div>
+                                <div class="col-sm-6" id="websocketStatus">
+                                    <span class="badge bg-success">Conectado</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <!-- Script do Menu Lateral -->
+    <script src="/js/sidebar.js"></script>
+    
+    <script>
+        // Variáveis globais
+        const token = localStorage.getItem('token');
+        let statusInterval = null;
+        
+        // Verificar autenticação
+        if (!token) {
+            console.log('❌ Token não encontrado no localStorage');
+            window.location.href = '/';
+        }
+        
+        // Carregar sidebar
+        async function loadSidebar() {
+            try {
+                const response = await fetch('/components/sidebar.html');
+                const sidebarHTML = await response.text();
+                document.getElementById('sidebar-placeholder').innerHTML = sidebarHTML;
+                
+                // Inicializar sidebar após carregar
+                if (typeof initializeSidebar === 'function') {
+                    initializeSidebar();
+                }
+                
+                // Definir página ativa
+                setActivePage('/status.html');
+            } catch (error) {
+                console.error('❌ Erro ao carregar sidebar:', error);
+            }
+        }
+        
+        // Verificar status do WhatsApp
+        async function checkWhatsAppStatus() {
+            try {
+                const response = await fetch('/api/whatsapp/status', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        updateWhatsAppStatus(data.data);
+                    } else {
+                        showWhatsAppError(data.message);
+                    }
+                } else {
+                    showWhatsAppError('Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao verificar status WhatsApp:', error);
+                showWhatsAppError('Erro de conexão');
+            }
+        }
+        
+        // Atualizar status do WhatsApp
+        function updateWhatsAppStatus(status) {
+            const container = document.getElementById('whatsappStatusContent');
+            const badge = document.getElementById('whatsappStatusBadge');
+            
+            if (status.connected && status.ready) {
+                // WhatsApp conectado
+                badge.innerHTML = '<i class="fas fa-check-circle me-1"></i>Conectado';
+                badge.className = 'status-badge bg-success text-white';
+                
+                container.innerHTML = `
+                    <i class="fas fa-check-circle status-icon text-success"></i>
+                    <h6 class="text-success mb-3">WhatsApp Conectado</h6>
+                    <div class="text-start">
+                        <p class="mb-2"><strong>📱 Número:</strong> ${status.phoneNumber || 'N/A'}</p>
+                        <p class="mb-2"><strong>⚡ Status:</strong> Pronto para envio</p>
+                        <p class="mb-3"><strong>🕒 Última verificação:</strong> ${new Date().toLocaleTimeString('pt-BR')}</p>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-warning btn-sm me-2" onclick="restartWhatsApp()">
+                            <i class="fas fa-redo me-1"></i>Reiniciar WhatsApp
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="checkWhatsAppStatus()">
+                            <i class="fas fa-sync-alt me-1"></i>Atualizar
+                        </button>
+                    </div>
+                `;
+                
+                // Esconder QR Code se estiver visível
+                document.getElementById('qrCodeCard').style.display = 'none';
+                
+            } else if (status.qrCode) {
+                // Precisa escanear QR Code
+                badge.innerHTML = '<i class="fas fa-qrcode me-1"></i>QR Code';
+                badge.className = 'status-badge bg-warning text-dark';
+                
+                container.innerHTML = `
+                    <i class="fas fa-qrcode status-icon text-warning"></i>
+                    <h6 class="text-warning mb-3">Aguardando QR Code</h6>
+                    <p class="mb-3">Escaneie o QR Code abaixo com seu WhatsApp</p>
+                    <button class="btn btn-warning" onclick="showQRCode('${status.qrCode}')">
+                        <i class="fas fa-qrcode me-1"></i>Mostrar QR Code
+                    </button>
+                `;
+                
+            } else {
+                // Desconectado
+                badge.innerHTML = '<i class="fas fa-times-circle me-1"></i>Desconectado';
+                badge.className = 'status-badge bg-danger text-white';
+                
+                container.innerHTML = `
+                    <i class="fas fa-times-circle status-icon text-danger"></i>
+                    <h6 class="text-danger mb-3">WhatsApp Desconectado</h6>
+                    <p class="mb-3">WhatsApp não está conectado ao sistema</p>
+                    <button class="btn btn-whatsapp" onclick="reconnectWhatsApp()">
+                        <i class="fas fa-plug me-1"></i>Reconectar WhatsApp
+                    </button>
+                `;
+                
+                // Esconder QR Code
+                document.getElementById('qrCodeCard').style.display = 'none';
+            }
+        }
+        
+        // Mostrar erro do WhatsApp
+        function showWhatsAppError(message) {
+            const container = document.getElementById('whatsappStatusContent');
+            const badge = document.getElementById('whatsappStatusBadge');
+            
+            badge.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>Erro';
+            badge.className = 'status-badge bg-danger text-white';
+            
+            container.innerHTML = `
+                <i class="fas fa-exclamation-triangle status-icon text-danger"></i>
+                <h6 class="text-danger mb-3">Erro no WhatsApp</h6>
+                <p class="mb-3">${message}</p>
+                <button class="btn btn-outline-primary" onclick="checkWhatsAppStatus()">
+                    <i class="fas fa-sync-alt me-1"></i>Tentar Novamente
+                </button>
+            `;
+        }
+        
+        // Verificar status do banco de dados
+        async function checkDatabaseStatus() {
+            try {
+                const response = await fetch('/api/status/database', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        updateDatabaseStatus(data.data);
+                    } else {
+                        showDatabaseError(data.message);
+                    }
+                } else {
+                    showDatabaseError('Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao verificar status do banco:', error);
+                showDatabaseError('Erro de conexão');
+            }
+        }
+        
+        // Atualizar status do banco de dados
+        function updateDatabaseStatus(status) {
+            const container = document.getElementById('databaseStatusContent');
+            const badge = document.getElementById('databaseStatusBadge');
+            
+            if (status.connected) {
+                badge.innerHTML = '<i class="fas fa-check-circle me-1"></i>Conectado';
+                badge.className = 'status-badge bg-success text-white';
+                
+                container.innerHTML = `
+                    <i class="fas fa-check-circle status-icon text-success"></i>
+                    <h6 class="text-success mb-3">Banco Conectado</h6>
+                    <div class="text-start">
+                        <p class="mb-2"><strong>📄 Arquivo:</strong> ${status.filename || 'whatsapp_multiuser.db'}</p>
+                        <p class="mb-2"><strong>📊 Tamanho:</strong> ${status.size || 'N/A'}</p>
+                        <p class="mb-2"><strong>🗃️ Tabelas:</strong> ${status.tables || 'N/A'}</p>
+                        <p class="mb-0"><strong>🕒 Última verificação:</strong> ${new Date().toLocaleTimeString('pt-BR')}</p>
+                    </div>
+                `;
+            } else {
+                showDatabaseError('Banco de dados não está acessível');
+            }
+        }
+        
+        // Mostrar erro do banco de dados
+        function showDatabaseError(message) {
+            const container = document.getElementById('databaseStatusContent');
+            const badge = document.getElementById('databaseStatusBadge');
+            
+            badge.innerHTML = '<i class="fas fa-times-circle me-1"></i>Erro';
+            badge.className = 'status-badge bg-danger text-white';
+            
+            container.innerHTML = `
+                <i class="fas fa-times-circle status-icon text-danger"></i>
+                <h6 class="text-danger mb-3">Erro no Banco</h6>
+                <p class="mb-3">${message}</p>
+                <button class="btn btn-outline-primary" onclick="checkDatabaseStatus()">
+                    <i class="fas fa-sync-alt me-1"></i>Verificar Novamente
+                </button>
+            `;
+        }
+        
+        // Carregar estatísticas do sistema
+        async function loadSystemStats() {
+            try {
+                const response = await fetch('/api/status/system', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        updateSystemStats(data.data);
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar estatísticas:', error);
+            }
+        }
+        
+        // Atualizar estatísticas do sistema
+        function updateSystemStats(stats) {
+            document.getElementById('totalConversations').textContent = stats.conversations || '-';
+            document.getElementById('totalMessages').textContent = stats.messages || '-';
+            document.getElementById('totalFlows').textContent = stats.flows || '-';
+            document.getElementById('automationStatus').textContent = stats.automation_active ? 'Ativa' : 'Inativa';
+            
+            // Atualizar informações do servidor
+            if (stats.server) {
+                document.getElementById('serverUptime').textContent = stats.server.uptime || '-';
+                document.getElementById('nodeVersion').textContent = stats.server.nodeVersion || '-';
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleString('pt-BR');
+            }
+        }
+        
+        // Mostrar QR Code
+        function showQRCode(qrCodeData) {
+            const qrCard = document.getElementById('qrCodeCard');
+            const qrContainer = document.getElementById('qrCodeContainer');
+            
+            qrCard.style.display = 'block';
+            
+            // Verificar se já é uma data URL ou se precisa converter
+            let qrSrc = qrCodeData;
+            if (!qrCodeData.startsWith('data:')) {
+                qrSrc = `data:image/png;base64,${qrCodeData}`;
+            }
+            
+            qrContainer.innerHTML = `
+                <img src="${qrSrc}" alt="QR Code WhatsApp" class="img-fluid" style="max-width: 300px;">
+            `;
+            
+            // Scroll para o QR Code
+            qrCard.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Esconder QR Code
+        function hideQRCode() {
+            document.getElementById('qrCodeCard').style.display = 'none';
+        }
+        
+        // Reiniciar WhatsApp
+        async function restartWhatsApp() {
+            if (!confirm('Deseja realmente reiniciar o WhatsApp? Isso pode levar alguns segundos.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/whatsapp/restart', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    alert('WhatsApp reiniciado com sucesso! Aguarde alguns segundos...');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 3000);
+                } else {
+                    alert('Erro ao reiniciar WhatsApp. Tente novamente.');
+                }
+            } catch (error) {
+                console.error('Erro ao reiniciar WhatsApp:', error);
+                alert('Erro ao reiniciar WhatsApp: ' + error.message);
+            }
+        }
+        
+        // Reconectar WhatsApp
+        async function reconnectWhatsApp() {
+            try {
+                const response = await fetch('/api/whatsapp/reconnect', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('✅ Reconexão iniciada! Aguarde alguns segundos...');
+                        
+                        // Verificar status após alguns segundos
+                        setTimeout(() => {
+                            checkWhatsAppStatus();
+                        }, 5000);
+                    } else {
+                        alert('❌ Erro ao reconectar: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao reconectar:', error);
+                alert('❌ Erro ao reconectar WhatsApp');
+            }
+        }
+        
+        // Gerar novo QR Code
+        async function generateNewQR() {
+            try {
+                const response = await fetch('/api/whatsapp/generate-qr', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.data.qrCode) {
+                        showQRCode(data.data.qrCode);
+                        alert('✅ Novo QR Code gerado! Escaneie com seu WhatsApp.');
+                    } else {
+                        alert('❌ Erro ao gerar QR Code: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao gerar QR Code:', error);
+                alert('❌ Erro ao gerar QR Code');
+            }
+        }
+        
+        // Atualizar todos os status
+        async function refreshAllStatus() {
+            console.log('🔄 Atualizando todos os status...');
+            
+            // Mostrar loading
+            showLoadingInContainers();
+            
+            // Carregar todos os status em paralelo
+            await Promise.all([
+                checkWhatsAppStatus(),
+                checkDatabaseStatus(),
+                loadSystemStats()
+            ]);
+            
+            console.log('✅ Todos os status atualizados');
+        }
+        
+        // Mostrar loading nos containers
+        function showLoadingInContainers() {
+            const whatsappContainer = document.getElementById('whatsappStatusContent');
+            const databaseContainer = document.getElementById('databaseStatusContent');
+            const whatsappBadge = document.getElementById('whatsappStatusBadge');
+            const databaseBadge = document.getElementById('databaseStatusBadge');
+            
+            const loadingHTML = `
+                <div class="loading-pulse">
+                    <i class="fas fa-spinner fa-spin status-icon text-muted"></i>
+                    <p class="text-muted">Verificando...</p>
+                </div>
+            `;
+            
+            whatsappContainer.innerHTML = loadingHTML;
+            databaseContainer.innerHTML = loadingHTML;
+            
+            whatsappBadge.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Verificando...';
+            whatsappBadge.className = 'status-badge bg-light text-dark';
+            
+            databaseBadge.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Verificando...';
+            databaseBadge.className = 'status-badge bg-light text-dark';
+        }
+        
+        // Configurar auto-refresh
+        function setupAutoRefresh() {
+            // Atualizar status a cada 10 segundos
+            statusInterval = setInterval(async () => {
+                await Promise.all([
+                    checkWhatsAppStatus(),
+                    checkDatabaseStatus(),
+                    loadSystemStats()
+                ]);
+            }, 10000);
+        }
+        
+        // Configurar WebSocket para receber QR code
+        function setupWebSocket() {
+            if (typeof io !== 'undefined') {
+                const socket = io();
+                
+                // Listener para QR code
+                socket.on('whatsapp-qr', function(data) {
+                    console.log('📱 QR Code recebido via WebSocket:', data);
+                    if (data.qr) {
+                        showQRCode(data.qr);
+                        // Atualizar status para mostrar que precisa escanear QR
+                        updateWhatsAppStatus({
+                            connected: false,
+                            ready: false,
+                            qrCode: data.qr
+                        });
+                    }
+                });
+                
+                // Listener para status do WhatsApp
+                socket.on('whatsapp-status', function(data) {
+                    console.log('📊 Status WhatsApp recebido via WebSocket:', data);
+                    updateWhatsAppStatus(data);
+                });
+                
+                console.log('🔌 WebSocket configurado para status');
+            } else {
+                console.warn('⚠️ Socket.IO não disponível');
+            }
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('📊 Inicializando página de status...');
+            
+            // Carregar sidebar
+            await loadSidebar();
+            
+            // Configurar WebSocket
+            setupWebSocket();
+            
+            // Carregar status inicial
+            await refreshAllStatus();
+            
+            // Configurar auto-refresh
+            setupAutoRefresh();
+            
+            console.log('✅ Página de status inicializada');
+        });
+        
+        // Limpar interval ao sair da página
+        window.addEventListener('beforeunload', function() {
+            if (statusInterval) {
+                clearInterval(statusInterval);
+            }
+        });
+    </script>
+</body>
+</html>

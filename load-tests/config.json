@@ -1,0 +1,140 @@
+{
+  "testConfigurations": {
+    "baseUrl": "http://localhost:4000",
+    "authToken": "",
+    "timeout": "30s",
+    "thresholds": {
+      "responseTime": {
+        "p95": 3000,
+        "p99": 5000
+      },
+      "errorRate": {
+        "max": 0.01
+      },
+      "throughput": {
+        "min": 50
+      }
+    }
+  },
+  "scenarios": {
+    "basic": {
+      "description": "Teste básico de mensagens - 50-100 msg/min",
+      "stages": [
+        { "duration": "30s", "target": 10 },
+        { "duration": "2m", "target": 10 },
+        { "duration": "30s", "target": 0 }
+      ],
+      "thresholds": {
+        "http_req_duration": ["p(95)<2000"],
+        "http_req_failed": ["rate<0.01"],
+        "errors": ["rate<0.01"]
+      }
+    },
+    "media": {
+      "description": "Teste com mídia ocasional - 30% de mídia",
+      "stages": [
+        { "duration": "30s", "target": 10 },
+        { "duration": "3m", "target": 10 },
+        { "duration": "30s", "target": 0 }
+      ],
+      "thresholds": {
+        "http_req_duration": ["p(95)<3000"],
+        "http_req_failed": ["rate<0.02"],
+        "errors": ["rate<0.02"]
+      },
+      "mediaProbability": 0.3
+    },
+    "volume": {
+      "description": "Teste de volume sustentado - 50-100 msg/min por 20 min",
+      "stages": [
+        { "duration": "30s", "target": 5 },
+        { "duration": "10m", "target": 5 },
+        { "duration": "30s", "target": 10 },
+        { "duration": "10m", "target": 10 },
+        { "duration": "30s", "target": 0 }
+      ],
+      "thresholds": {
+        "http_req_duration": ["p(95)<3000"],
+        "http_req_failed": ["rate<0.01"],
+        "errors": ["rate<0.01"]
+      }
+    },
+    "stress": {
+      "description": "Teste de stress - até 100 usuários simultâneos",
+      "stages": [
+        { "duration": "1m", "target": 20 },
+        { "duration": "3m", "target": 20 },
+        { "duration": "1m", "target": 50 },
+        { "duration": "3m", "target": 50 },
+        { "duration": "1m", "target": 100 },
+        { "duration": "5m", "target": 100 },
+        { "duration": "2m", "target": 0 }
+      ],
+      "thresholds": {
+        "http_req_duration": ["p(95)<5000", "p(99)<10000"],
+        "http_req_failed": ["rate<0.05"],
+        "errors": ["rate<0.05"]
+      }
+    }
+  },
+  "testData": {
+    "messages": [
+      "Teste de carga em andamento...",
+      "Sistema funcionando normalmente.",
+      "Mensagem enviada via k6 load test.",
+      "Verificando performance do sistema.",
+      "Teste de throughput de mensagens.",
+      "Validando latência da API.",
+      "Simulando carga real de usuários.",
+      "Mensagem com imagem anexa 📸",
+      "Enviando vídeo de teste 🎥",
+      "Documento em anexo 📄"
+    ],
+    "recipients": [
+      "5511999999999",
+      "5511888888888", 
+      "5511777777777",
+      "5511666666666",
+      "5511555555555"
+    ],
+    "mediaTypes": ["image", "document", "audio"],
+    "mediaSamples": {
+      "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2wBDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwA/8A",
+      "document": "data:application/pdf;base64,JVBERi0xLjQKJcfsj6IKNSAwIG9iago8PAovVHlwZSAvUGFnZQovUGFyZW50IDMgMCBSCi9NZWRpYUJveCBbMCAwIDYxMiA3OTJdCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDQgMCBSCj4+Cj4+Ci9Db250ZW50cyA2IDAgUgo+Pgo1IDAgb2JqCjw8Ci9MZW5ndGggMjQ4Cj4+CnN0cmVhbQpCVApxCjcyIDAgMCA2MTIgNzkyIHJlClYKUQpRCkVUCmVuZHN0cmVhbQplbmRvYmoKNiAwIG9iago8PAovTGVuZ3RoIDQ0Cj4+CnN0cmVhbQovRjEgNzIgVGYKNzIgNzIwIFRkCihIZWxsbyBXb3JsZCkgVGoKRVQKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYKMDAwMDAwMDAwOSAwMDAwMCBuCjAwMDAwMDAwNTggMDAwMDAgbgowMDAwMDAwMTE1IDAwMDAwIG4KMDAwMDAwMDI2OSAwMDAwMCBuCjAwMDAwMDAzMjUgMDAwMDAgbgowMDAwMDAwNDA3IDAwMDAwIG4KdHJhaWxlcgo8PAovU2l6ZSA3Ci9Sb290IDEgMCBSCj4+CnN0YXJ0eHJlZgo0OTMKJSVFT0Y=",
+      "audio": "data:audio/ogg;base64,T2dnUwACAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAA=="
+    }
+  },
+  "performanceTargets": {
+    "p95ResponseTime": {
+      "text": 2000,
+      "media": 5000,
+      "stress": 10000
+    },
+    "errorRate": {
+      "normal": 0.01,
+      "stress": 0.05
+    },
+    "throughput": {
+      "min": 50,
+      "target": 100,
+      "max": 200
+    },
+    "concurrentUsers": {
+      "normal": 10,
+      "stress": 100
+    }
+  },
+  "reporting": {
+    "formats": ["json", "summary"],
+    "outputDir": "./reports",
+    "includeMetrics": [
+      "http_req_duration",
+      "http_req_failed", 
+      "http_reqs",
+      "vus",
+      "checks",
+      "errors"
+    ]
+  }
+}
+

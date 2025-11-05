@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxo - Leads - WhatsApp Multi-Usuário</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- CSS Personalizado -->
+    <style>
+        :root {
+            --whatsapp-green: #25d366;
+            --whatsapp-dark: #128c7e;
+            --whatsapp-light: #dcf8c6;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .btn-whatsapp {
+            background-color: var(--whatsapp-green);
+            border-color: var(--whatsapp-green);
+            color: white;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: var(--whatsapp-dark);
+            border-color: var(--whatsapp-dark);
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            border-radius: 12px 12px 0 0 !important;
+            border-bottom: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .sidebar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            z-index: 1000;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-container {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+                padding: 15px;
+            }
+        }
+        
+        .lead-card {
+            border-left: 4px solid #28a745;
+            transition: all 0.3s ease;
+        }
+        
+        .lead-card:hover {
+            border-left-color: var(--whatsapp-green);
+            transform: translateX(5px);
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+        }
+        
+        .progress-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .sequence-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        
+        .message-preview {
+            background: var(--whatsapp-light);
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            border-left: 3px solid var(--whatsapp-green);
+            font-size: 0.9rem;
+        }
+        
+        .filter-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stats-row {
+            background: linear-gradient(135deg, var(--whatsapp-green), var(--whatsapp-dark));
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar-container">
+        <div id="sidebar-placeholder">
+            <!-- Sidebar será carregado aqui -->
+        </div>
+    </div>
+    
+    <!-- Conteúdo Principal -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- Cabeçalho -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">
+                                <i class="fas fa-users me-2 text-primary"></i>
+                                Fluxo - Leads
+                            </h2>
+                            <p class="text-muted mb-0">Acompanhe o progresso dos leads nas sequências de automação</p>
+                        </div>
+                        <button class="btn btn-whatsapp" onclick="refreshLeads()">
+                            <i class="fas fa-sync-alt me-1"></i>Atualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estatísticas Gerais -->
+            <div class="stats-row">
+                <div class="row">
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalLeads">-</div>
+                            <div class="stat-label">Total de Leads</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="activeLeads">-</div>
+                            <div class="stat-label">Leads Ativos</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalMessages">-</div>
+                            <div class="stat-label">Mensagens Enviadas</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="activeSequences">-</div>
+                            <div class="stat-label">Sequências Ativas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filtros -->
+            <div class="filter-card">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-select" id="filterCategoria" onchange="applyFilters()">
+                            <option value="">Todas as categorias</option>
+                            <option value="Gourmet">Gourmet</option>
+                            <option value="Pizza">Pizza</option>
+                            <option value="Vapor">Vapor</option>
+                            <option value="Amassadeira">Amassadeira</option>
+                            <option value="Home">Home</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="filterStatus" onchange="applyFilters()">
+                            <option value="">Todos os status</option>
+                            <option value="ativo">Ativo</option>
+                            <option value="pausado">Pausado</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="erro">Com Erro</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sequência</label>
+                        <select class="form-select" id="filterSequence" onchange="applyFilters()">
+                            <option value="">Todas as sequências</option>
+                            <!-- Sequências serão carregadas dinamicamente -->
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Nome ou telefone..." onkeyup="applyFilters()">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lista de Leads -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-list me-2"></i>Leads nas Sequências
+                                </h5>
+                                <span class="badge bg-primary" id="leadsCount">0 leads</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="leadsContainer">
+                                <!-- Leads serão carregados aqui -->
+                                <div class="text-center py-5">
+                                    <i class="fas fa-spinner fa-spin fa-2x mb-3 text-muted"></i>
+                                    <p class="text-muted">Carregando leads...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para Detalhes do Lead -->
+    <div class="modal fade" id="leadDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="leadModalTitle">
+                        <i class="fas fa-user me-2"></i>Detalhes do Lead
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="leadDetailsContent">
+                        <!-- Conteúdo será carregado aqui -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-warning" onclick="pauseLead()">
+                        <i class="fas fa-pause me-1"></i>Pausar Sequência
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="resumeLead()">
+                        <i class="fas fa-play me-1"></i>Retomar Sequência
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script do Menu Lateral -->
+    <script src="/js/sidebar.js"></script>
+    
+    <script>
+        // Variáveis globais
+        const token = localStorage.getItem('token');
+        let allLeads = [];
+        let allSequences = [];
+        let currentLeadId = null;
+        
+        // Verificar autenticação
+        if (!token) {
+            console.log('❌ Token não encontrado no localStorage');
+            window.location.href = '/';
+        }
+        
+        // Carregar sidebar
+        async function loadSidebar() {
+            try {
+                const response = await fetch('/components/sidebar.html');
+                const sidebarHTML = await response.text();
+                document.getElementById('sidebar-placeholder').innerHTML = sidebarHTML;
+                
+                // Inicializar sidebar após carregar
+                if (typeof initializeSidebar === 'function') {
+                    initializeSidebar();
+                }
+                
+                // Definir página ativa
+                setActivePage('/leads.html');
+            } catch (error) {
+                console.error('❌ Erro ao carregar sidebar:', error);
+            }
+        }
+        
+        // Carregar leads
+        async function loadLeads() {
+            try {
+                console.log('📋 Carregando leads...');
+                
+                const response = await fetch('/api/leads/with-sequences', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        allLeads = data.data;
+                        renderLeads(allLeads);
+                        updateStats();
+                        console.log(`✅ ${allLeads.length} leads carregados`);
+                    } else {
+                        showError('Erro ao carregar leads: ' + data.message);
+                    }
+                } else {
+                    showError('Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar leads:', error);
+                showError('Erro de conexão');
+            }
+        }
+        
+        // Carregar sequências para filtro
+        async function loadSequences() {
+            try {
+                console.log('📋 Carregando sequências para filtro...');
+                
+                const response = await fetch('/api/automation-sequences', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('📋 Resposta das sequências:', data);
+                    
+                    if (data.success && data.data) {
+                        allSequences = data.data;
+                        console.log('✅ Sequências carregadas:', allSequences.length);
+                        populateSequenceFilter();
+                    } else {
+                        console.log('⚠️ Nenhuma sequência encontrada ou formato inválido');
+                        allSequences = [];
+                        populateSequenceFilter();
+                    }
+                } else {
+                    console.log('⚠️ Erro ao carregar sequências - Status:', response.status);
+                    allSequences = [];
+                    populateSequenceFilter();
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar sequências:', error);
+                allSequences = [];
+                populateSequenceFilter();
+            }
+        }
+        
+        // Popular filtro de sequências
+        function populateSequenceFilter() {
+            const select = document.getElementById('filterSequence');
+            select.innerHTML = '<option value="">Todas as sequências</option>';
+            
+            if (allSequences && Array.isArray(allSequences)) {
+                allSequences.forEach(sequence => {
+                    const option = document.createElement('option');
+                    option.value = sequence.id;
+                    option.textContent = sequence.nome;
+                    select.appendChild(option);
+                });
+            } else {
+                console.log('⚠️ Sequências não carregadas ou formato inválido:', allSequences);
+            }
+        }
+        
+        // Renderizar leads
+        function renderLeads(leads) {
+            const container = document.getElementById('leadsContainer');
+            
+            if (leads.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhum lead encontrado</h5>
+                        <p class="text-muted">Não há leads nas sequências de automação</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            leads.forEach(lead => {
+                const progressPercent = calculateProgress(lead);
+                const statusColor = getStatusColor(lead.status);
+                const nextMessage = getNextMessage(lead);
+                
+                html += `
+                    <div class="lead-card card mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2 text-center">
+                                    <div class="progress-circle bg-${statusColor}">
+                                        ${progressPercent}%
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <h6 class="mb-1">${lead.nome}</h6>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-phone me-1"></i>${lead.telefone}
+                                    </p>
+                                    <span class="badge bg-${statusColor}">${mapStatus(lead.status)}</span>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="sequence-info">
+                                        <strong>Sequência:</strong><br>
+                                        <small>${lead.sequence_name || 'N/A'}</small><br>
+                                        <strong>Categoria:</strong> ${lead.categoria}
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <h5 class="text-primary mb-1">${lead.mensagens_enviadas || 0}</h5>
+                                    <small class="text-muted">Mensagens Enviadas</small>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="text-end">
+                                        <p class="mb-1"><strong>Último contato:</strong></p>
+                                        <small class="text-muted">${formatDate(lead.ultimo_contato)}</small>
+                                        <p class="mb-1 mt-2"><strong>Próximo contato:</strong></p>
+                                        <small class="text-primary">${formatDate(lead.proximo_contato)}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${nextMessage ? `
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <div class="message-preview">
+                                            <strong>Próxima mensagem:</strong><br>
+                                            ${nextMessage.substring(0, 100)}${nextMessage.length > 100 ? '...' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            <!-- Botões de Ação -->
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); viewLeadDetails(${lead.id})" title="Ver Detalhes">
+                                            <i class="fas fa-eye me-1"></i>Ver Detalhes
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="event.stopPropagation(); editLead(${lead.id})" title="Editar Lead">
+                                            <i class="fas fa-edit me-1"></i>Editar
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="event.stopPropagation(); deleteLead(${lead.id}, '${lead.nome}')" title="Deletar Lead">
+                                            <i class="fas fa-trash me-1"></i>Deletar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            document.getElementById('leadsCount').textContent = `${leads.length} leads`;
+        }
+        
+        // Calcular progresso do lead na sequência
+        function calculateProgress(lead) {
+            if (!lead.total_steps || lead.total_steps === 0) return 0;
+            const currentStep = lead.current_step || 0;
+            return Math.round((currentStep / lead.total_steps) * 100);
+        }
+        
+        // Mapear status do banco (inglês maiúsculo) para exibição (português)
+        function mapStatus(status) {
+            const statusMap = {
+                'ACTIVE': 'Ativo',
+                'PAUSED': 'Pausado',
+                'COMPLETED': 'Concluído',
+                'CANCELLED': 'Cancelado',
+                // Manter compatibilidade com status antigos
+                'ativo': 'Ativo',
+                'pausado': 'Pausado',
+                'concluido': 'Concluído',
+                'erro': 'Erro'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // Obter cor do status
+        function getStatusColor(status) {
+            // Normalizar para maiúsculo para comparação
+            const normalizedStatus = status?.toUpperCase();
+            
+            switch (normalizedStatus) {
+                case 'ACTIVE':
+                case 'ATIVO':
+                    return 'success';
+                case 'PAUSED':
+                case 'PAUSADO':
+                    return 'warning';
+                case 'COMPLETED':
+                case 'CONCLUIDO':
+                case 'CONCLUÍDO':
+                    return 'info';
+                case 'CANCELLED':
+                case 'CANCELADO':
+                case 'ERRO':
+                    return 'danger';
+                default:
+                    return 'secondary';
+            }
+        }
+        
+        // Obter próxima mensagem
+        function getNextMessage(lead) {
+            return lead.next_message || 'Aguardando próximo passo da sequência';
+        }
+        
+        // Formatar data
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return 'Data inválida';
+            }
+        }
+        
+        // Aplicar filtros
+        function applyFilters() {
+            const categoria = document.getElementById('filterCategoria').value;
+            const status = document.getElementById('filterStatus').value;
+            const sequence = document.getElementById('filterSequence').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredLeads = allLeads;
+            
+            if (categoria) {
+                filteredLeads = filteredLeads.filter(lead => lead.categoria === categoria);
+            }
+            
+            if (status) {
+                filteredLeads = filteredLeads.filter(lead => lead.status === status);
+            }
+            
+            if (sequence) {
+                filteredLeads = filteredLeads.filter(lead => lead.sequence_id == sequence);
+            }
+            
+            if (search) {
+                filteredLeads = filteredLeads.filter(lead => 
+                    lead.nome.toLowerCase().includes(search) || 
+                    lead.telefone.includes(search)
+                );
+            }
+            
+            renderLeads(filteredLeads);
+        }
+        
+        // Atualizar estatísticas
+        function updateStats() {
+            const totalLeads = allLeads.length;
+            const activeLeads = allLeads.filter(lead => lead.status === 'ativo').length;
+            const totalMessages = allLeads.reduce((sum, lead) => sum + (lead.mensagens_enviadas || 0), 0);
+            const activeSequences = new Set(allLeads.map(lead => lead.sequence_id).filter(id => id)).size;
+            
+            document.getElementById('totalLeads').textContent = totalLeads;
+            document.getElementById('activeLeads').textContent = activeLeads;
+            document.getElementById('totalMessages').textContent = totalMessages;
+            document.getElementById('activeSequences').textContent = activeSequences;
+        }
+        
+        // Ver detalhes do lead
+        async function viewLeadDetails(leadId) {
+            try {
+                currentLeadId = leadId;
+                console.log('👁️ Visualizando detalhes do lead:', leadId);
+                
+                const response = await fetch(`/api/leads/${leadId}/details`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        showLeadDetails(data.data);
+                    } else {
+                        alert('Erro ao carregar detalhes: ' + data.message);
+                    }
+                } else {
+                    alert('Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar detalhes:', error);
+                alert('Erro ao carregar detalhes');
+            }
+        }
+        
+        // Mostrar detalhes do lead no modal
+        function showLeadDetails(lead) {
+            document.getElementById('leadModalTitle').textContent = `${lead.nome}`;
+            
+            let content = `
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Informações Básicas</h6>
+                        <p><strong>Nome:</strong> ${lead.nome}</p>
+                        <p><strong>Telefone:</strong> ${lead.telefone}</p>
+                        <p><strong>Categoria:</strong> ${lead.categoria}</p>
+                        <p><strong>Status:</strong> <span class="badge bg-${getStatusColor(lead.status)}">${lead.status || 'ativo'}</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Progresso da Sequência</h6>
+                        <p><strong>Sequência:</strong> ${lead.sequence_name || 'N/A'}</p>
+                        <p><strong>Passo atual:</strong> ${lead.current_step || 0} de ${lead.total_steps || 0}</p>
+                        <p><strong>Mensagens enviadas:</strong> ${lead.mensagens_enviadas || 0}</p>
+                        <div class="progress mb-2">
+                            <div class="progress-bar" role="progressbar" style="width: ${calculateProgress(lead)}%"></div>
+                        </div>
+                        <small class="text-muted">${calculateProgress(lead)}% concluído</small>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6>Histórico de Mensagens</h6>
+                        <div id="messageHistory">
+                            <!-- Histórico será carregado aqui -->
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (lead.notas) {
+                content += `
+                    <div class="row">
+                        <div class="col-12">
+                            <h6>Notas</h6>
+                            <div class="alert alert-info">
+                                ${lead.notas}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('leadDetailsContent').innerHTML = content;
+            
+            // Carregar histórico de mensagens
+            loadMessageHistory(lead.id);
+            
+            // Mostrar modal
+            const modal = new bootstrap.Modal(document.getElementById('leadDetailsModal'));
+            modal.show();
+        }
+        
+        // Carregar histórico de mensagens
+        async function loadMessageHistory(leadId) {
+            try {
+                const response = await fetch(`/api/leads/${leadId}/messages`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        renderMessageHistory(data.data);
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar histórico:', error);
+            }
+        }
+        
+        // Renderizar histórico de mensagens
+        function renderMessageHistory(messages) {
+            const container = document.getElementById('messageHistory');
+            
+            if (messages.length === 0) {
+                container.innerHTML = '<p class="text-muted">Nenhuma mensagem enviada ainda</p>';
+                return;
+            }
+            
+            let html = '';
+            messages.forEach(msg => {
+                const statusIcon = msg.status === 'enviado' ? 'check-circle text-success' : 'times-circle text-danger';
+                html += `
+                    <div class="message-preview mb-2">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <i class="fas fa-${statusIcon} me-2"></i>
+                                <strong>Passo ${msg.sequence_message_id}:</strong>
+                                ${msg.mensagem.substring(0, 100)}${msg.mensagem.length > 100 ? '...' : ''}
+                            </div>
+                            <small class="text-muted">${formatDate(msg.created_at)}</small>
+                        </div>
+                        ${msg.erro_detalhes ? `<small class="text-danger">Erro: ${msg.erro_detalhes}</small>` : ''}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Pausar lead
+        async function pauseLead() {
+            if (!currentLeadId) return;
+            
+            try {
+                const response = await fetch(`/api/leads/${currentLeadId}/pause`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('✅ Lead pausado com sucesso');
+                        await loadLeads(); // Recarregar lista
+                        
+                        // Fechar modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('leadDetailsModal'));
+                        modal.hide();
+                    } else {
+                        alert('❌ Erro ao pausar lead: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao pausar lead:', error);
+                alert('❌ Erro ao pausar lead');
+            }
+        }
+        
+        // Retomar lead
+        async function resumeLead() {
+            if (!currentLeadId) return;
+            
+            try {
+                const response = await fetch(`/api/leads/${currentLeadId}/resume`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('✅ Lead retomado com sucesso');
+                        await loadLeads(); // Recarregar lista
+                        
+                        // Fechar modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('leadDetailsModal'));
+                        modal.hide();
+                    } else {
+                        alert('❌ Erro ao retomar lead: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao retomar lead:', error);
+                alert('❌ Erro ao retomar lead');
+            }
+        }
+        
+        // Atualizar leads
+        async function refreshLeads() {
+            console.log('🔄 Atualizando leads...');
+            
+            // Mostrar loading
+            document.getElementById('leadsContainer').innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-spinner fa-spin fa-2x mb-3 text-muted"></i>
+                    <p class="text-muted">Atualizando leads...</p>
+                </div>
+            `;
+            
+            await loadLeads();
+        }
+        
+        // Mostrar erro
+        function showError(message) {
+            const container = document.getElementById('leadsContainer');
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger">Erro</h5>
+                    <p class="text-muted">${message}</p>
+                    <button class="btn btn-primary" onclick="refreshLeads()">
+                        <i class="fas fa-sync-alt me-1"></i>Tentar Novamente
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Editar lead
+        async function editLead(leadId) {
+            try {
+                console.log('✏️ Editando lead:', leadId);
+                
+                // Buscar dados do lead
+                const lead = allLeads.find(l => l.id === leadId);
+                if (!lead) {
+                    alert('❌ Lead não encontrado');
+                    return;
+                }
+                
+                // Mostrar modal de edição
+                showEditLeadModal(lead);
+                
+            } catch (error) {
+                console.error('❌ Erro ao editar lead:', error);
+                alert('❌ Erro ao editar lead');
+            }
+        }
+        
+        // Deletar lead
+        async function deleteLead(leadId, leadName) {
+            try {
+                console.log('🗑️ Deletando lead:', leadId);
+                
+                // Confirmar exclusão
+                const confirmed = confirm(`Tem certeza que deseja deletar o lead "${leadName}"?\n\nEsta ação não pode ser desfeita.`);
+                if (!confirmed) {
+                    return;
+                }
+                
+                // Fazer requisição de exclusão
+                const response = await fetch(`/api/leads/${leadId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('✅ Lead deletado com sucesso');
+                        await loadLeads(); // Recarregar lista
+                    } else {
+                        alert('❌ Erro ao deletar lead: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao deletar lead:', error);
+                alert('❌ Erro ao deletar lead');
+            }
+        }
+        
+        // Mostrar modal de edição
+        function showEditLeadModal(lead) {
+            // Criar modal dinamicamente
+            const modalHTML = `
+                <div class="modal fade" id="editLeadModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-edit me-2"></i>Editar Lead
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="editLeadForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nome</label>
+                                        <input type="text" class="form-control" id="editNome" value="${lead.nome}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Telefone</label>
+                                        <input type="text" class="form-control" id="editTelefone" value="${lead.telefone}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Categoria</label>
+                                        <select class="form-select" id="editCategoria" required>
+                                            <option value="Gourmet" ${lead.categoria === 'Gourmet' ? 'selected' : ''}>Gourmet</option>
+                                            <option value="Pizza" ${lead.categoria === 'Pizza' ? 'selected' : ''}>Pizza</option>
+                                            <option value="Vapor" ${lead.categoria === 'Vapor' ? 'selected' : ''}>Vapor</option>
+                                            <option value="Amassadeira" ${lead.categoria === 'Amassadeira' ? 'selected' : ''}>Amassadeira</option>
+                                            <option value="Home" ${lead.categoria === 'Home' ? 'selected' : ''}>Home</option>
+                                            <option value="Outros" ${lead.categoria === 'Outros' ? 'selected' : ''}>Outros</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Status</label>
+                                        <select class="form-select" id="editStatus" required>
+                                            <option value="ativo" ${lead.status === 'ativo' ? 'selected' : ''}>Ativo</option>
+                                            <option value="pausado" ${lead.status === 'pausado' ? 'selected' : ''}>Pausado</option>
+                                            <option value="concluido" ${lead.status === 'concluido' ? 'selected' : ''}>Concluído</option>
+                                            <option value="erro" ${lead.status === 'erro' ? 'selected' : ''}>Com Erro</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Notas</label>
+                                        <textarea class="form-control" id="editNotas" rows="3">${lead.notas || ''}</textarea>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-primary" onclick="saveLeadChanges(${lead.id})">
+                                    <i class="fas fa-save me-1"></i>Salvar Alterações
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remover modal anterior se existir
+            const existingModal = document.getElementById('editLeadModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Adicionar modal ao DOM
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Mostrar modal
+            const modal = new bootstrap.Modal(document.getElementById('editLeadModal'));
+            modal.show();
+            
+            // Remover modal do DOM quando fechado
+            document.getElementById('editLeadModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+        
+        // Salvar alterações do lead
+        async function saveLeadChanges(leadId) {
+            try {
+                console.log('💾 Salvando alterações do lead:', leadId);
+                
+                // Coletar dados do formulário
+                const formData = {
+                    nome: document.getElementById('editNome').value,
+                    telefone: document.getElementById('editTelefone').value,
+                    categoria: document.getElementById('editCategoria').value,
+                    status: document.getElementById('editStatus').value,
+                    notas: document.getElementById('editNotas').value
+                };
+                
+                // Validar dados
+                if (!formData.nome || !formData.telefone || !formData.categoria || !formData.status) {
+                    alert('❌ Por favor, preencha todos os campos obrigatórios');
+                    return;
+                }
+                
+                // Fazer requisição de atualização
+                const response = await fetch(`/api/leads/${leadId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        alert('✅ Lead atualizado com sucesso');
+                        
+                        // Fechar modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('editLeadModal'));
+                        modal.hide();
+                        
+                        // Recarregar lista
+                        await loadLeads();
+                    } else {
+                        alert('❌ Erro ao atualizar lead: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao salvar alterações:', error);
+                alert('❌ Erro ao salvar alterações');
+            }
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('👥 Inicializando página de leads...');
+            
+            // Carregar sidebar
+            await loadSidebar();
+            
+            // Carregar dados
+            await Promise.all([
+                loadLeads(),
+                loadSequences()
+            ]);
+            
+            console.log('✅ Página de leads inicializada');
+        });
+    </script>
+</body>
+</html>
+
+

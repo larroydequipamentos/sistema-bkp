@@ -1,0 +1,236 @@
+groups:
+  - name: whatsapp-multiuser-alerts
+    rules:
+      # Alerta: WhatsApp desconectado por 5 minutos
+      - alert: WhatsAppDisconnected
+        expr: whatsapp_multiuser_wa_connected_gauge == 0
+        for: 5m
+        labels:
+          severity: critical
+          service: whatsapp
+          team: backend
+        annotations:
+          summary: "WhatsApp está desconectado"
+          description: "O WhatsApp está desconectado há mais de 5 minutos. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/whatsapp-disconnected"
+
+      # Alerta: Fila de mensagens muito grande
+      - alert: MessageQueueTooLarge
+        expr: whatsapp_multiuser_queue_length > 50
+        for: 5m
+        labels:
+          severity: warning
+          service: queue
+          team: backend
+        annotations:
+          summary: "Fila de mensagens muito grande"
+          description: "A fila de mensagens tem {{ $value }} mensagens pendentes, acima do limite de 50. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/queue-overload"
+
+      # Alerta: Aumento significativo em mensagens falhadas
+      - alert: MessageFailuresSpike
+        expr: rate(whatsapp_multiuser_messages_failed_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          service: messaging
+          team: backend
+        annotations:
+          summary: "Aumento significativo em mensagens falhadas"
+          description: "Taxa de mensagens falhadas é {{ $value }} mensagens/segundo, acima do limite de 0.1. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/message-failures"
+
+      # Alerta: Latência HTTP alta (P95 > 1s)
+      - alert: HighHTTPLatency
+        expr: histogram_quantile(0.95, rate(whatsapp_multiuser_http_request_duration_ms_bucket[5m])) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: api
+          team: backend
+        annotations:
+          summary: "Latência HTTP alta detectada"
+          description: "P95 da latência HTTP é {{ $value }}ms, acima do limite de 1000ms. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/high-latency"
+
+      # Alerta: Muitas conexões WebSocket
+      - alert: TooManyWebSocketConnections
+        expr: whatsapp_multiuser_websocket_active_connections > 100
+        for: 2m
+        labels:
+          severity: warning
+          service: websocket
+          team: backend
+        annotations:
+          summary: "Muitas conexões WebSocket ativas"
+          description: "Há {{ $value }} conexões WebSocket ativas, acima do limite de 100. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/websocket-overload"
+
+      # Alerta: Uso de memória alto
+      - alert: HighMemoryUsage
+        expr: whatsapp_multiuser_memory_usage_bytes > 1073741824  # 1GB
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+          team: backend
+        annotations:
+          summary: "Uso de memória alto"
+          description: "Uso de memória é {{ $value | humanize1024 }}B, acima do limite de 1GB. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/high-memory"
+
+      # Alerta: Uso de CPU alto
+      - alert: HighCPUUsage
+        expr: whatsapp_multiuser_cpu_usage_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+          team: backend
+        annotations:
+          summary: "Uso de CPU alto"
+          description: "Uso de CPU é {{ $value }}%, acima do limite de 80%. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/high-cpu"
+
+      # Alerta: Taxa de retry alta
+      - alert: HighRetryRate
+        expr: rate(whatsapp_multiuser_retry_total[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: messaging
+          team: backend
+        annotations:
+          summary: "Taxa de retry alta"
+          description: "Taxa de retry é {{ $value }} retries/segundo, acima do limite de 0.5. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/high-retry-rate"
+
+      # Alerta: Mensagens na DLQ
+      - alert: MessagesInDLQ
+        expr: whatsapp_multiuser_dlq_total > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: dlq
+          team: backend
+        annotations:
+          summary: "Mensagens na Dead Letter Queue"
+          description: "Há {{ $value }} mensagens na DLQ que precisam de atenção. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/dlq-messages"
+
+      # Alerta: Tempo de envio alto
+      - alert: HighMessageSendTime
+        expr: histogram_quantile(0.95, rate(whatsapp_multiuser_time_to_sent_ms_bucket[5m])) > 30000  # 30 segundos
+        for: 5m
+        labels:
+          severity: warning
+          service: messaging
+          team: backend
+        annotations:
+          summary: "Tempo de envio de mensagens alto"
+          description: "P95 do tempo de envio é {{ $value }}ms, acima do limite de 30s. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/high-send-time"
+
+      # Alerta: Taxa de requisições HTTP alta
+      - alert: HighHTTPRequestRate
+        expr: rate(whatsapp_multiuser_http_requests_total[5m]) > 100
+        for: 5m
+        labels:
+          severity: info
+          service: api
+          team: backend
+        annotations:
+          summary: "Taxa de requisições HTTP alta"
+          description: "Taxa de requisições HTTP é {{ $value }} req/s, acima do limite de 100. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/high-request-rate"
+
+      # Alerta: Aplicação não está respondendo (health check)
+      - alert: ApplicationDown
+        expr: up{job="wa-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: api
+          team: backend
+        annotations:
+          summary: "Aplicação WhatsApp Multi-User está fora do ar"
+          description: "A aplicação não está respondendo ao health check há mais de 1 minuto. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/application-down"
+
+      # Alerta: Banco de dados não está respondendo
+      - alert: DatabaseDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: database
+          team: backend
+        annotations:
+          summary: "Banco de dados PostgreSQL está fora do ar"
+          description: "O banco de dados PostgreSQL não está respondendo. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/database-down"
+
+      # Alerta: Redis não está respondendo
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+          team: backend
+        annotations:
+          summary: "Redis está fora do ar"
+          description: "O Redis não está respondendo. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/redis-down"
+
+      # Alerta: MinIO não está respondendo
+      - alert: MinIODown
+        expr: up{job="minio"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          service: storage
+          team: backend
+        annotations:
+          summary: "MinIO está fora do ar"
+          description: "O MinIO não está respondendo. Instância: {{ $labels.instance }}"
+          runbook_url: "https://docs.example.com/runbooks/minio-down"
+
+  - name: whatsapp-multiuser-recovery
+    rules:
+      # Alerta de recuperação: WhatsApp reconectado
+      - alert: WhatsAppReconnected
+        expr: whatsapp_multiuser_wa_connected_gauge == 1
+        for: 0s
+        labels:
+          severity: info
+          service: whatsapp
+          team: backend
+        annotations:
+          summary: "WhatsApp reconectado com sucesso"
+          description: "O WhatsApp foi reconectado. Instância: {{ $labels.instance }}"
+
+      # Alerta de recuperação: Fila normalizada
+      - alert: MessageQueueNormalized
+        expr: whatsapp_multiuser_queue_length <= 10
+        for: 0s
+        labels:
+          severity: info
+          service: queue
+          team: backend
+        annotations:
+          summary: "Fila de mensagens normalizada"
+          description: "A fila de mensagens foi normalizada com {{ $value }} mensagens. Instância: {{ $labels.instance }}"
+
+      # Alerta de recuperação: Latência normalizada
+      - alert: HTTPLatencyNormalized
+        expr: histogram_quantile(0.95, rate(whatsapp_multiuser_http_request_duration_ms_bucket[5m])) <= 500
+        for: 0s
+        labels:
+          severity: info
+          service: api
+          team: backend
+        annotations:
+          summary: "Latência HTTP normalizada"
+          description: "A latência HTTP foi normalizada para {{ $value }}ms. Instância: {{ $labels.instance }}"
+

@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluxo - Mensagens | WhatsApp Multi-Usuário</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .whatsapp-green { 
+            color: #25D366; 
+        }
+        
+        /* Menu Lateral */
+        .nav-link {
+            color: #666 !important;
+            padding: 10px 15px !important;
+            border-radius: 8px !important;
+            margin-bottom: 5px !important;
+            transition: all 0.2s !important;
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(37, 211, 102, 0.1) !important;
+            color: #25D366 !important;
+        }
+        
+        .nav-link.active {
+            background-color: #25D366 !important;
+            color: white !important;
+        }
+        
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .navbar-whatsapp {
+            background: linear-gradient(135deg, #25d366, #128c7e) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 600;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+        }
+        
+        .main-container {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .flows-header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .flow-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #25d366;
+            transition: all 0.3s;
+        }
+        
+        .flow-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .flow-title {
+            color: #25d366;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .flow-category {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+        
+        .flow-description {
+            color: #666;
+            margin-bottom: 16px;
+        }
+        
+        .flow-steps {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .flow-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        
+        .btn-whatsapp {
+            background: #25d366;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-whatsapp:hover {
+            background: #1ea952;
+            color: white;
+            transform: translateY(-1px);
+        }
+        
+        .btn-outline-whatsapp {
+            border: 2px solid #25d366;
+            color: #25d366;
+            background: transparent;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-outline-whatsapp:hover {
+            background: #25d366;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            color: #25d366;
+            margin-bottom: 20px;
+        }
+        
+        /* Modal de criação/edição */
+        .modal-header {
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .step-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .step-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .step-number {
+            background: #25d366;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .remove-step {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        /* Galeria de Mídias */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        
+        .media-item {
+            position: relative;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .media-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .media-item.selected {
+            border-color: #25d366;
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.2);
+        }
+        
+        .media-preview {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .media-info {
+            padding: 8px;
+            font-size: 11px;
+            text-align: center;
+            background: white;
+        }
+        
+        .media-name {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .media-size {
+            color: #666;
+        }
+        
+        .media-icon {
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 24px;
+        }
+        
+        .media-categories .list-group-item {
+            border: none;
+            padding: 10px 15px;
+            margin-bottom: 2px;
+            border-radius: 6px;
+        }
+        
+        .media-categories .list-group-item.active {
+            background-color: #25d366;
+            border-color: #25d366;
+        }
+        
+        /* Ajustes para input-group com textarea */
+        .input-group textarea {
+            resize: vertical;
+        }
+        
+        .input-group .btn {
+            align-self: flex-start;
+        }
+        
+        /* Modal overlay personalizado */
+        #mediaGalleryModal {
+            z-index: 1070 !important;
+        }
+        
+        #mediaGalleryModal .modal-dialog {
+            position: fixed !important;
+            top: 50px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            margin: 0 !important;
+            max-width: 90vw !important;
+            width: 1000px !important;
+        }
+        
+        #mediaGalleryModal .modal-content {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4) !important;
+            border: none !important;
+            border-radius: 12px !important;
+        }
+        
+        /* Overlay transparente para não interferir */
+        #mediaGalleryModal.show {
+            background: rgba(0,0,0,0.2) !important;
+        }
+        
+        /* Modal de legenda */
+        #captionModal {
+            z-index: 1080 !important;
+        }
+        
+        #captionModal .modal-dialog {
+            position: fixed !important;
+            top: 80px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            margin: 0 !important;
+        }
+        
+        #captionModal .modal-content {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4) !important;
+            border: none !important;
+            border-radius: 12px !important;
+        }
+        
+        /* Validação visual de campos obrigatórios */
+        .form-control.field-error,
+        .form-select.field-error {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+            background-color: #fff5f5 !important;
+        }
+        
+        .field-error-label {
+            color: #dc3545 !important;
+            font-weight: 600 !important;
+        }
+        
+        .field-error-text {
+            color: #dc3545 !important;
+            font-size: 0.875em !important;
+            margin-top: 0.25rem !important;
+        }
+        
+        /* Animação para chamar atenção */
+        .field-error {
+            animation: shake 0.5s ease-in-out !important;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .media-icon-large {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 150px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .media-preview-large {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Lateral -->
+    <div id="sidebar-placeholder">
+        <!-- Menu lateral será carregado aqui -->
+    </div>
+
+    <!-- Container Principal -->
+    <div class="main-content">
+                <div class="p-4">
+                    <!-- Header -->
+                    <div class="flows-header">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h2 class="mb-2">
+                                    <i class="fas fa-sitemap text-primary me-2"></i>
+                                    Fluxo - Mensagens
+                                </h2>
+                                <p class="text-muted mb-0">Gerencie fluxos automatizados de mensagens para diferentes categorias de leads</p>
+                            </div>
+                            <button class="btn btn-whatsapp" onclick="openCreateFlowModal()">
+                                <i class="fas fa-plus me-2"></i>
+                                Novo Fluxo
+                            </button>
+                        </div>
+                        
+                        <!-- Filtros -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Filtrar por categoria:</label>
+                                <select class="form-select form-select-sm" id="categoryFilter" onchange="applyFilters()">
+                                    <option value="">Todas as categorias</option>
+                                    <option value="Gourmet">Gourmet</option>
+                                    <option value="Pizza">Pizza</option>
+                                    <option value="Vapor">Vapor</option>
+                                    <option value="Amassadeira">Amassadeira</option>
+                                    <option value="Home">Home</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Buscar por seção ou mensagem:</label>
+                                <input type="text" class="form-control form-control-sm" id="textFilter" 
+                                       placeholder="Digite para buscar na seção ou nas mensagens..." 
+                                       oninput="applyFilters()">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-bold">&nbsp;</label>
+                                <button class="btn btn-outline-secondary btn-sm w-100" onclick="clearFilters()">
+                                    <i class="fas fa-times me-1"></i>Limpar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contador de Resultados -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div id="resultsCounter" class="text-muted">
+                            <!-- Contador será atualizado via JavaScript -->
+                        </div>
+                        <div id="filterStatus" class="text-muted small">
+                            <!-- Status dos filtros -->
+                        </div>
+                    </div>
+
+                    <!-- Lista de Fluxos -->
+                    <div id="flowsList" class="row">
+                        <!-- Fluxos serão carregados aqui -->
+                    </div>
+                    
+                    <!-- Estado vazio -->
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <i class="fas fa-sitemap"></i>
+                        <h4>Nenhum fluxo criado</h4>
+                        <p>Crie seu primeiro fluxo de mensagens para automatizar o atendimento</p>
+                        <button class="btn btn-whatsapp" onclick="openCreateFlowModal()">
+                            <i class="fas fa-plus me-2"></i>
+                            Criar Primeiro Fluxo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Visualização de Fluxo -->
+    <div class="modal fade" id="viewFlowModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-eye me-2"></i>
+                        <span id="viewModalTitle">Visualizar Fluxo</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="viewFlowContent">
+                        <!-- Conteúdo será preenchido via JavaScript -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-whatsapp" onclick="editFromView()">
+                        <i class="fas fa-edit me-1"></i>Editar Fluxo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Galeria de Mídias -->
+    <div class="modal fade" id="mediaGalleryModal" tabindex="-1" data-bs-backdrop="false">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-folder-open me-2"></i>
+                        Galeria de Mídias
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <input type="file" id="mediaUpload" class="form-control" accept="image/*,video/*,audio/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-whatsapp w-100" onclick="uploadMedia()">
+                                <i class="fas fa-upload me-1"></i>Enviar Arquivos
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="list-group media-categories">
+                                <button class="list-group-item list-group-item-action active" onclick="filterMedia('all')">
+                                    <i class="fas fa-th me-2"></i>Todos os Arquivos
+                                </button>
+                                <button class="list-group-item list-group-item-action" onclick="filterMedia('image')">
+                                    <i class="fas fa-image me-2"></i>Imagens
+                                </button>
+                                <button class="list-group-item list-group-item-action" onclick="filterMedia('video')">
+                                    <i class="fas fa-video me-2"></i>Vídeos
+                                </button>
+                                <button class="list-group-item list-group-item-action" onclick="filterMedia('audio')">
+                                    <i class="fas fa-music me-2"></i>Áudios
+                                </button>
+                                <button class="list-group-item list-group-item-action" onclick="filterMedia('document')">
+                                    <i class="fas fa-file me-2"></i>Documentos
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <div id="mediaGrid" class="media-grid">
+                                <!-- Grid de mídias será carregado aqui -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <span id="selectedMediaInfo" class="text-muted me-auto">Nenhum arquivo selecionado</span>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-whatsapp" onclick="selectMediaForMessage()">
+                        <i class="fas fa-check me-1"></i>Usar Arquivo Selecionado
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Criação/Edição de Fluxo -->
+    <div class="modal fade" id="flowModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-sitemap me-2"></i>
+                        <span id="modalTitle">Novo Fluxo</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="flowForm">
+                        <!-- Informações Básicas -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Categoria</label>
+                                <select class="form-select" id="flowCategory" required>
+                                    <option value="">Selecione uma categoria</option>
+                                    <option value="Gourmet">Gourmet</option>
+                                    <option value="Pizza">Pizza</option>
+                                    <option value="Vapor">Vapor</option>
+                                    <option value="Amassadeira">Amassadeira</option>
+                                    <option value="Home">Home</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Seção</label>
+                                <input type="text" class="form-control" id="flowSection" required placeholder="Ex: 1.0 Boas-vindas">
+                            </div>
+                        </div>
+                        
+                        <!-- Mensagens -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Mensagens (até 5)</label>
+                            <small class="text-muted d-block mb-3">Digite as mensagens que serão enviadas em sequência</small>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Mensagem 1</label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="mensagem1" rows="2" placeholder="Digite a primeira mensagem..."></textarea>
+                                    <button type="button" class="btn btn-outline-success" onclick="openMediaGallery(1)" title="Adicionar arquivo">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="media-info-1" class="mt-1 small text-muted" style="display: none;">
+                                    <i class="fas fa-paperclip me-1"></i>
+                                    <span class="media-filename"></span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeMediaFromMessage(1)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Mensagem 2</label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="mensagem2" rows="2" placeholder="Digite a segunda mensagem (opcional)..."></textarea>
+                                    <button type="button" class="btn btn-outline-success" onclick="openMediaGallery(2)" title="Adicionar arquivo">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="media-info-2" class="mt-1 small text-muted" style="display: none;">
+                                    <i class="fas fa-paperclip me-1"></i>
+                                    <span class="media-filename"></span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeMediaFromMessage(2)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Mensagem 3</label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="mensagem3" rows="2" placeholder="Digite a terceira mensagem (opcional)..."></textarea>
+                                    <button type="button" class="btn btn-outline-success" onclick="openMediaGallery(3)" title="Adicionar arquivo">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="media-info-3" class="mt-1 small text-muted" style="display: none;">
+                                    <i class="fas fa-paperclip me-1"></i>
+                                    <span class="media-filename"></span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeMediaFromMessage(3)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Mensagem 4</label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="mensagem4" rows="2" placeholder="Digite a quarta mensagem (opcional)..."></textarea>
+                                    <button type="button" class="btn btn-outline-success" onclick="openMediaGallery(4)" title="Adicionar arquivo">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="media-info-4" class="mt-1 small text-muted" style="display: none;">
+                                    <i class="fas fa-paperclip me-1"></i>
+                                    <span class="media-filename"></span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeMediaFromMessage(4)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Mensagem 5</label>
+                                <div class="input-group">
+                                    <textarea class="form-control" id="mensagem5" rows="2" placeholder="Digite a quinta mensagem (opcional)..."></textarea>
+                                    <button type="button" class="btn btn-outline-success" onclick="openMediaGallery(5)" title="Adicionar arquivo">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div id="media-info-5" class="mt-1 small text-muted" style="display: none;">
+                                    <i class="fas fa-paperclip me-1"></i>
+                                    <span class="media-filename"></span>
+                                    <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="removeMediaFromMessage(5)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-whatsapp" onclick="saveFlow()">
+                        <i class="fas fa-save me-1"></i>Salvar Fluxo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script do Menu Lateral -->
+    <script src="/js/sidebar.js"></script>
+    
+    <script>
+        // Variáveis globais
+        let currentFlowId = null;
+        let allFlows = []; // Armazenar todos os fluxos para filtragem
+        let availableMedia = []; // Lista de mídias disponíveis
+        let selectedMediaFile = null; // Arquivo selecionado na galeria
+        let currentMessageIndex = null; // Índice da mensagem atual
+        let messageMediaFiles = {}; // Arquivos anexados a cada mensagem
+        const token = localStorage.getItem('token');
+        
+        // Funções para manter estado dos filtros
+        function saveFilterState() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const textFilter = document.getElementById('textFilter').value;
+            
+            const filterState = {
+                category: categoryFilter,
+                text: textFilter
+            };
+            
+            // Salvar no localStorage para persistência
+            localStorage.setItem('flowsFilterState', JSON.stringify(filterState));
+            
+            return filterState;
+        }
+        
+        function restoreFilterState(filterState = null) {
+            // Se não foi passado um estado, tentar carregar do localStorage
+            if (!filterState) {
+                const saved = localStorage.getItem('flowsFilterState');
+                if (saved) {
+                    try {
+                        filterState = JSON.parse(saved);
+                    } catch (e) {
+                        console.log('Erro ao carregar filtros salvos:', e);
+                        return;
+                    }
+                }
+            }
+            
+            if (filterState) {
+                document.getElementById('categoryFilter').value = filterState.category || '';
+                document.getElementById('textFilter').value = filterState.text || '';
+                
+                // Aplicar filtros após restaurar
+                setTimeout(() => {
+                    applyFilters();
+                }, 100);
+            }
+        }
+        
+        function clearFilterState() {
+            localStorage.removeItem('flowsFilterState');
+        }
+        
+        // Funções de validação visual
+        function clearFieldError(fieldId) {
+            const field = document.getElementById(fieldId);
+            const label = document.querySelector(`label[for="${fieldId}"]`);
+            
+            if (field) {
+                field.classList.remove('field-error');
+                
+                // Remover mensagem de erro se existir
+                const errorMsg = field.parentNode.querySelector('.field-error-text');
+                if (errorMsg) {
+                    errorMsg.remove();
+                }
+            }
+            
+            if (label) {
+                label.classList.remove('field-error-label');
+            }
+        }
+        
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const label = document.querySelector(`label[for="${fieldId}"]`);
+            
+            if (field) {
+                // Limpar erro anterior
+                clearFieldError(fieldId);
+                
+                // Adicionar classes de erro
+                field.classList.add('field-error');
+                
+                // Adicionar mensagem de erro
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error-text';
+                errorDiv.textContent = message;
+                field.parentNode.appendChild(errorDiv);
+                
+                // Focar no campo
+                field.focus();
+                
+                // Scroll para o campo se necessário
+                field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            
+            if (label) {
+                label.classList.add('field-error-label');
+            }
+        }
+        
+        function clearAllFieldErrors() {
+            // Limpar todos os erros visuais
+            document.querySelectorAll('.field-error').forEach(field => {
+                field.classList.remove('field-error');
+            });
+            
+            document.querySelectorAll('.field-error-label').forEach(label => {
+                label.classList.remove('field-error-label');
+            });
+            
+            document.querySelectorAll('.field-error-text').forEach(errorMsg => {
+                errorMsg.remove();
+            });
+        }
+        
+        // Verificar autenticação
+        if (!token) {
+            window.location.href = '/';
+        }
+        
+        // Inicializar página
+        document.addEventListener('DOMContentLoaded', async () => {
+            // loadUserInfo() agora é chamado pelo sidebar.js
+            await loadFlows();
+            
+            // Restaurar filtros salvos
+            restoreFilterState();
+        });
+        
+        // ===== FUNÇÕES PRINCIPAIS =====
+        
+        async function loadFlows() {
+            try {
+                console.log('🔄 Carregando fluxos...');
+                console.log('🔑 Token:', token ? 'Presente' : 'Ausente');
+                
+                const response = await fetch('/api/flows', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                console.log('📡 Response status:', response.status);
+                
+                const data = await response.json();
+                console.log('📊 Response data:', data);
+                
+                if (data.success) {
+                    console.log(`✅ ${data.data.length} fluxos carregados`);
+                    allFlows = data.data; // Armazenar para filtragem
+                    renderFlows(data.data);
+                } else {
+                    console.error('❌ Erro ao carregar fluxos:', data.message);
+                    alert('Erro ao carregar fluxos: ' + data.message);
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar fluxos:', error);
+                alert('Erro de conexão ao carregar fluxos');
+                showEmptyState();
+            }
+        }
+        
+        function renderFlows(flows) {
+            const container = document.getElementById('flowsList');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCounter = document.getElementById('resultsCounter');
+            const filterStatus = document.getElementById('filterStatus');
+            
+            // Atualizar contador
+            if (resultsCounter) {
+                resultsCounter.textContent = `${flows.length} ${flows.length === 1 ? 'fluxo encontrado' : 'fluxos encontrados'}`;
+            }
+            
+            // Atualizar status dos filtros
+            if (filterStatus) {
+                const categoryFilter = document.getElementById('categoryFilter')?.value;
+                const textFilter = document.getElementById('textFilter')?.value;
+                
+                let statusText = '';
+                if (categoryFilter || textFilter) {
+                    const filters = [];
+                    if (categoryFilter) filters.push(`Categoria: ${categoryFilter}`);
+                    if (textFilter) filters.push(`Busca: "${textFilter}"`);
+                    statusText = `Filtros ativos: ${filters.join(', ')}`;
+                } else {
+                    statusText = 'Mostrando todos os fluxos';
+                }
+                filterStatus.textContent = statusText;
+            }
+            
+            if (!flows || flows.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.innerHTML = '';
+            
+            flows.forEach(flow => {
+                const flowCard = createFlowCard(flow);
+                container.appendChild(flowCard);
+            });
+            
+            console.log(`✅ ${flows.length} fluxos renderizados`);
+        }
+        
+        function createFlowCard(flow) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4';
+            
+            // Contar mensagens
+            const mensagens = [flow.mensagem1, flow.mensagem2, flow.mensagem3, flow.mensagem4, flow.mensagem5]
+                .filter(msg => msg && msg.trim());
+            
+            // Preview da primeira mensagem (preservar quebras de linha)
+            const previewMsg = mensagens.length > 0 ? 
+                (mensagens[0].length > 80 ? mensagens[0].substring(0, 80) + '...' : mensagens[0]) : 
+                'Nenhuma mensagem cadastrada';
+            
+            col.innerHTML = `
+                <div class="flow-card">
+                    <div class="flow-title">${flow.secao}</div>
+                    <div class="flow-category">${flow.categoria}</div>
+                    
+                    <div class="flow-description">
+                        <small class="text-muted" style="white-space: pre-line;">${previewMsg}</small>
+                    </div>
+                    
+                    <div class="flow-steps">
+                        <small class="text-muted fw-bold">
+                            <i class="fas fa-comments me-1"></i>
+                            ${mensagens.length} ${mensagens.length === 1 ? 'mensagem' : 'mensagens'}
+                        </small>
+                        <div class="mt-2">
+                            ${mensagens.slice(0, 2).map((msg, index) => `
+                                <div class="small text-muted" style="white-space: pre-line;">
+                                    ${index + 1}. ${msg.length > 40 ? msg.substring(0, 40) + '...' : msg}
+                                </div>
+                            `).join('')}
+                            ${mensagens.length > 2 ? `<div class="small text-muted">... e mais ${mensagens.length - 2} mensagens</div>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="flow-actions">
+                        <button class="btn btn-outline-primary btn-sm" onclick="viewFlow('${flow.id}')">
+                            <i class="fas fa-eye me-1"></i>Ver
+                        </button>
+                        <button class="btn btn-outline-success btn-sm" onclick="editFlow('${flow.id}')">
+                            <i class="fas fa-edit me-1"></i>Editar
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteFlow('${flow.id}')">
+                            <i class="fas fa-trash me-1"></i>Excluir
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return col;
+        }
+        
+        function showEmptyState() {
+            document.getElementById('flowsList').innerHTML = '';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+        
+        // ===== MODAL DE CRIAÇÃO/EDIÇÃO =====
+        
+        function openCreateFlowModal() {
+            currentFlowId = null;
+            document.getElementById('modalTitle').textContent = 'Novo Fluxo';
+            clearFlowForm();
+            
+            const modal = new bootstrap.Modal(document.getElementById('flowModal'));
+            modal.show();
+        }
+        
+        function clearFlowForm() {
+            document.getElementById('flowCategory').value = '';
+            document.getElementById('flowSection').value = '';
+            document.getElementById('mensagem1').value = '';
+            document.getElementById('mensagem2').value = '';
+            document.getElementById('mensagem3').value = '';
+            document.getElementById('mensagem4').value = '';
+            document.getElementById('mensagem5').value = '';
+            
+            // Limpar erros visuais
+            clearAllFieldErrors();
+            
+            // Limpar arquivos de mídia
+            messageMediaFiles = {};
+            for (let i = 1; i <= 5; i++) {
+                const infoElement = document.getElementById(`media-info-${i}`);
+                if (infoElement) {
+                    infoElement.style.display = 'none';
+                }
+            }
+        }
+        
+        
+        async function saveFlow() {
+            try {
+                // Limpar erros anteriores
+                clearAllFieldErrors();
+                
+                const flowData = {
+                    categoria: document.getElementById('flowCategory').value,
+                    secao: document.getElementById('flowSection').value,
+                    mensagem1: document.getElementById('mensagem1').value.trim() || null,
+                    mensagem2: document.getElementById('mensagem2').value.trim() || null,
+                    mensagem3: document.getElementById('mensagem3').value.trim() || null,
+                    mensagem4: document.getElementById('mensagem4').value.trim() || null,
+                    mensagem5: document.getElementById('mensagem5').value.trim() || null
+                };
+                
+                // Validação visual dos campos obrigatórios
+                let hasErrors = false;
+                
+                if (!flowData.categoria) {
+                    showFieldError('flowCategory', 'Selecione uma categoria');
+                    hasErrors = true;
+                }
+                
+                if (!flowData.secao) {
+                    showFieldError('flowSection', 'Digite o nome da seção');
+                    hasErrors = true;
+                }
+                
+                if (hasErrors) {
+                    return;
+                }
+                
+                // Verificar se pelo menos uma mensagem foi preenchida
+                const hasMessages = [flowData.mensagem1, flowData.mensagem2, flowData.mensagem3, flowData.mensagem4, flowData.mensagem5]
+                    .some(msg => msg && msg.trim());
+                
+                if (!hasMessages) {
+                    // Destacar o primeiro campo de mensagem
+                    showFieldError('mensagem1', 'Preencha pelo menos uma mensagem');
+                    return;
+                }
+                
+                console.log('💾 Salvando fluxo:', flowData);
+                
+                const url = currentFlowId ? `/api/flows/${currentFlowId}` : '/api/flows';
+                const method = currentFlowId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(flowData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Fluxo salvo com sucesso');
+                    
+                    // Salvar estado dos filtros antes de recarregar
+                    const filterState = saveFilterState();
+                    
+                    // Fechar modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('flowModal'));
+                    modal.hide();
+                    
+                    // Recarregar lista e restaurar filtros
+                    await loadFlows();
+                    restoreFilterState(filterState);
+                } else {
+                    alert('Erro ao salvar fluxo: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao salvar fluxo:', error);
+                alert('Erro ao salvar fluxo');
+            }
+        }
+        
+        
+        // ===== FILTROS =====
+        
+        function applyFilters() {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const textFilter = document.getElementById('textFilter').value.toLowerCase();
+            
+            // Salvar estado dos filtros automaticamente
+            saveFilterState();
+            
+            let filteredFlows = allFlows;
+            
+            // Filtro por categoria
+            if (categoryFilter) {
+                filteredFlows = filteredFlows.filter(flow => flow.categoria === categoryFilter);
+            }
+            
+            // Filtro por texto (seção ou mensagens)
+            if (textFilter) {
+                filteredFlows = filteredFlows.filter(flow => {
+                    // Buscar na seção
+                    if (flow.secao && flow.secao.toLowerCase().includes(textFilter)) {
+                        return true;
+                    }
+                    
+                    // Buscar nas mensagens
+                    const mensagens = [flow.mensagem1, flow.mensagem2, flow.mensagem3, flow.mensagem4, flow.mensagem5]
+                        .filter(msg => msg && msg.trim())
+                        .join(' ').toLowerCase();
+                    
+                    return mensagens.includes(textFilter);
+                });
+            }
+            
+            console.log(`🔍 Filtros aplicados: ${filteredFlows.length} de ${allFlows.length} fluxos`);
+            renderFlows(filteredFlows);
+        }
+        
+        function clearFilters() {
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('textFilter').value = '';
+            
+            // Limpar estado salvo
+            clearFilterState();
+            
+            console.log('🧹 Filtros limpos');
+            applyFilters();
+        }
+        
+        // ===== AÇÕES DOS FLUXOS =====
+        
+        async function viewFlow(flowId) {
+            try {
+                console.log('👁️ Visualizando fluxo:', flowId);
+                
+                // Buscar dados do fluxo
+                const response = await fetch(`/api/flows/${flowId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const flow = data.data;
+                    showViewFlowModal(flow);
+                } else {
+                    alert('Erro ao carregar fluxo: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao visualizar fluxo:', error);
+                alert('Erro ao carregar fluxo');
+            }
+        }
+        
+        function showViewFlowModal(flow) {
+            // Contar mensagens
+            const mensagens = [flow.mensagem1, flow.mensagem2, flow.mensagem3, flow.mensagem4, flow.mensagem5]
+                .filter(msg => msg && msg.trim());
+            
+            // Construir conteúdo do modal
+            let content = `
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">Categoria</h6>
+                        <span class="badge bg-primary">${flow.categoria}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">Seção</h6>
+                        <p class="mb-0">${flow.secao}</p>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="fw-bold text-primary">
+                        <i class="fas fa-comments me-2"></i>
+                        Mensagens (${mensagens.length})
+                    </h6>
+            `;
+            
+            if (mensagens.length > 0) {
+                mensagens.forEach((msg, index) => {
+                content += `
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-success me-2">${index + 1}</span>
+                                <small class="text-muted">Mensagem ${index + 1}</small>
+                            </div>
+                            <p class="mb-0" style="white-space: pre-line;">${msg}</p>
+                        </div>
+                    </div>
+                `;
+                });
+            } else {
+                content += '<p class="text-muted">Nenhuma mensagem cadastrada</p>';
+            }
+            
+            content += '</div>';
+            
+            // Informações adicionais
+            content += `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">Criado em</h6>
+                        <p class="mb-0">${new Date(flow.created_at).toLocaleString('pt-BR')}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">Última atualização</h6>
+                        <p class="mb-0">${new Date(flow.updated_at).toLocaleString('pt-BR')}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Preencher modal
+            document.getElementById('viewModalTitle').textContent = `${flow.categoria} - ${flow.secao}`;
+            document.getElementById('viewFlowContent').innerHTML = content;
+            
+            // Armazenar ID para edição
+            currentFlowId = flow.id;
+            
+            // Abrir modal
+            const modal = new bootstrap.Modal(document.getElementById('viewFlowModal'));
+            modal.show();
+        }
+        
+        function editFromView() {
+            // Fechar modal de visualização
+            const viewModal = bootstrap.Modal.getInstance(document.getElementById('viewFlowModal'));
+            viewModal.hide();
+            
+            // Abrir modal de edição
+            setTimeout(() => {
+                editFlow(currentFlowId);
+            }, 300);
+        }
+        
+        async function editFlow(flowId) {
+            try {
+                console.log('✏️ Editando fluxo:', flowId);
+                
+                // Buscar dados do fluxo
+                const response = await fetch(`/api/flows/${flowId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const flow = data.data;
+                    
+                    // Configurar modal para edição
+                    currentFlowId = flowId;
+                    document.getElementById('modalTitle').textContent = 'Editar Fluxo';
+                    
+                    // Preencher formulário
+                    document.getElementById('flowCategory').value = flow.categoria;
+                    document.getElementById('flowSection').value = flow.secao;
+                    document.getElementById('mensagem1').value = flow.mensagem1 || '';
+                    document.getElementById('mensagem2').value = flow.mensagem2 || '';
+                    document.getElementById('mensagem3').value = flow.mensagem3 || '';
+                    document.getElementById('mensagem4').value = flow.mensagem4 || '';
+                    document.getElementById('mensagem5').value = flow.mensagem5 || '';
+                    
+                    // Abrir modal
+                    const modal = new bootstrap.Modal(document.getElementById('flowModal'));
+                    modal.show();
+                } else {
+                    alert('Erro ao carregar fluxo: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar fluxo para edição:', error);
+                alert('Erro ao carregar fluxo');
+            }
+        }
+        
+        async function deleteFlow(flowId) {
+            try {
+                // Encontrar o fluxo para mostrar informações na confirmação
+                const flow = allFlows.find(f => f.id == flowId);
+                const flowName = flow ? `${flow.categoria} - ${flow.secao}` : `ID ${flowId}`;
+                
+                // Confirmação simples
+                const confirmDelete = confirm(`Tem certeza que deseja excluir o fluxo:\n"${flowName}"?`);
+                
+                if (!confirmDelete) {
+                    console.log('🚫 Exclusão cancelada pelo usuário');
+                    return;
+                }
+                
+                console.log('🗑️ Excluindo fluxo:', flowId);
+                
+                const response = await fetch(`/api/flows/${flowId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Fluxo excluído com sucesso');
+                    
+                    // Salvar estado dos filtros antes de recarregar
+                    const filterState = saveFilterState();
+                    
+                    // Recarregar lista e restaurar filtros
+                    await loadFlows();
+                    restoreFilterState(filterState);
+                } else {
+                    alert('❌ Erro ao excluir fluxo: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao excluir fluxo:', error);
+                alert('❌ Erro ao excluir fluxo: ' + error.message);
+            }
+        }
+        
+        // logout() agora está no sidebar.js
+        
+        // ===== GALERIA DE MÍDIAS =====
+        
+        function openMediaGallery(messageIndex) {
+            currentMessageIndex = messageIndex;
+            console.log('📂 Abrindo galeria para mensagem:', messageIndex);
+            
+            // Carregar mídias disponíveis
+            loadAvailableMedia();
+            
+            // Configurar modal para não fechar o modal de fluxo
+            const mediaModal = document.getElementById('mediaGalleryModal');
+            
+            // Abrir modal sem backdrop (não fecha o modal de fundo)
+            const modal = new bootstrap.Modal(mediaModal, {
+                backdrop: false,
+                keyboard: true
+            });
+            modal.show();
+            
+            // Ajustar z-index para aparecer por cima
+            mediaModal.style.zIndex = '1070';
+        }
+        
+        async function loadAvailableMedia() {
+            try {
+                console.log('📂 Carregando mídias da pasta /media...');
+                
+                const response = await fetch('/api/flows/media', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    availableMedia = data.data;
+                    console.log(`✅ ${availableMedia.length} mídias carregadas`);
+                    renderMediaGrid('all');
+                } else {
+                    console.error('❌ Erro ao carregar mídias:', data.message);
+                    availableMedia = [];
+                    renderMediaGrid('all');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar mídias:', error);
+                availableMedia = [];
+                renderMediaGrid('all');
+            }
+        }
+        
+        function renderMediaGrid(filter = 'all') {
+            const grid = document.getElementById('mediaGrid');
+            let filteredMedia = availableMedia;
+            
+            if (filter !== 'all') {
+                filteredMedia = availableMedia.filter(media => media.type === filter);
+            }
+            
+            if (filteredMedia.length === 0) {
+                grid.innerHTML = `
+                    <div class="text-center text-muted p-4">
+                        <i class="fas fa-folder-open fa-3x mb-3"></i>
+                        <p>Nenhum arquivo encontrado</p>
+                        <button class="btn btn-outline-primary" onclick="document.getElementById('mediaUpload').click()">
+                            <i class="fas fa-upload me-1"></i>Enviar Primeiro Arquivo
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = filteredMedia.map(media => {
+                const isSelected = selectedMediaFile && selectedMediaFile.id === media.id;
+                
+                // Nome mais amigável
+                let displayName = media.filename;
+                if (displayName.length > 15) {
+                    const ext = displayName.split('.').pop();
+                    const name = displayName.substring(0, 12);
+                    displayName = `${name}...${ext}`;
+                }
+                
+                return `
+                    <div class="media-item ${isSelected ? 'selected' : ''}" onclick="selectMediaItem(${media.id})">
+                        ${getMediaPreview(media)}
+                        <div class="media-info">
+                            <div class="media-name" title="${media.fullPath || media.filename}">${displayName}</div>
+                            <div class="media-size">${media.size}</div>
+                            <div class="small text-muted">${media.folder}</div>
+                            <div class="mt-1">
+                                <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); editFileName(${media.id})" title="Editar nome">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getMediaPreview(media) {
+            switch (media.type) {
+                case 'image':
+                    return `<img src="${media.url}" class="media-preview" alt="${media.filename}">`;
+                case 'video':
+                    return `
+                        <div class="media-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                    `;
+                case 'audio':
+                    return `
+                        <div class="media-icon">
+                            <i class="fas fa-music"></i>
+                        </div>
+                    `;
+                case 'document':
+                default:
+                    return `
+                        <div class="media-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                    `;
+            }
+        }
+        
+        function filterMedia(type) {
+            // Atualizar botões ativos
+            document.querySelectorAll('.media-categories .list-group-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Renderizar grid filtrado
+            renderMediaGrid(type);
+        }
+        
+        function selectMediaItem(mediaId) {
+            selectedMediaFile = availableMedia.find(media => media.id === mediaId);
+            
+            // Atualizar visual de seleção
+            document.querySelectorAll('.media-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Atualizar info de seleção
+            const infoElement = document.getElementById('selectedMediaInfo');
+            if (selectedMediaFile) {
+                infoElement.textContent = `Selecionado: ${selectedMediaFile.filename} (${selectedMediaFile.size})`;
+            } else {
+                infoElement.textContent = 'Nenhum arquivo selecionado';
+            }
+        }
+        
+        function selectMediaForMessage() {
+            if (!selectedMediaFile || !currentMessageIndex) {
+                alert('Selecione um arquivo primeiro');
+                return;
+            }
+            
+            // Fechar modal da galeria primeiro
+            const modal = bootstrap.Modal.getInstance(document.getElementById('mediaGalleryModal'));
+            modal.hide();
+            
+            // Aguardar modal fechar e abrir prompt de legenda
+            setTimeout(() => {
+                showCaptionModal(selectedMediaFile, currentMessageIndex);
+            }, 300);
+        }
+        
+        function showCaptionModal(mediaFile, messageIndex) {
+            // Criar modal de legenda dinâmico
+            const captionModalHTML = `
+                <div class="modal fade" id="captionModal" tabindex="-1" data-bs-backdrop="false">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-comment-alt me-2"></i>
+                                    Adicionar Legenda
+                                </h5>
+                                <button type="button" class="btn-close" onclick="closeCaptionModal()"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="text-center">
+                                            <div class="media-preview-large mb-3">
+                                                ${getMediaPreviewLarge(mediaFile)}
+                                            </div>
+                                            <h6 class="text-muted">${mediaFile.filename}</h6>
+                                            <small class="text-muted">${mediaFile.size} • ${mediaFile.folder}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label fw-bold">Digite uma mensagem (legenda):</label>
+                                        <textarea class="form-control" id="mediaCaption" rows="6" 
+                                                  placeholder="Digite a mensagem que será enviada junto com esta mídia...
+                                                  
+Exemplo:
+Olha só o resultado que você pode ter!
+🔥 Pizza napolitana autêntica
+🍕 Pronta em apenas 90 segundos"></textarea>
+                                        
+                                        <div class="mt-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                A mídia será enviada junto com a mensagem como legenda
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" onclick="closeCaptionModal()">Cancelar</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="useMediaWithoutCaption(${messageIndex})">
+                                    <i class="fas fa-image me-1"></i>Usar Sem Legenda
+                                </button>
+                                <button type="button" class="btn btn-whatsapp" onclick="useMediaWithCaption(${messageIndex})">
+                                    <i class="fas fa-check me-1"></i>Usar Com Legenda
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remover modal anterior se existir
+            const existingModal = document.getElementById('captionModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Adicionar novo modal ao body
+            document.body.insertAdjacentHTML('beforeend', captionModalHTML);
+            
+            // Abrir modal
+            const captionModal = new bootstrap.Modal(document.getElementById('captionModal'), {
+                backdrop: false,
+                keyboard: true
+            });
+            captionModal.show();
+            
+            // Focar no textarea
+            setTimeout(() => {
+                document.getElementById('mediaCaption').focus();
+            }, 500);
+        }
+        
+        function getMediaPreviewLarge(media) {
+            switch (media.type) {
+                case 'image':
+                    return `<img src="${media.url}" class="img-fluid rounded" style="max-height: 150px; object-fit: cover;" alt="${media.filename}">`;
+                case 'video':
+                    return `
+                        <div class="media-icon-large">
+                            <i class="fas fa-play-circle" style="font-size: 48px; color: #25d366;"></i>
+                            <div class="mt-2 small">Vídeo</div>
+                        </div>
+                    `;
+                case 'audio':
+                    return `
+                        <div class="media-icon-large">
+                            <i class="fas fa-music" style="font-size: 48px; color: #25d366;"></i>
+                            <div class="mt-2 small">Áudio</div>
+                        </div>
+                    `;
+                case 'document':
+                default:
+                    return `
+                        <div class="media-icon-large">
+                            <i class="fas fa-file-alt" style="font-size: 48px; color: #25d366;"></i>
+                            <div class="mt-2 small">Documento</div>
+                        </div>
+                    `;
+            }
+        }
+        
+        function useMediaWithCaption(messageIndex) {
+            const caption = document.getElementById('mediaCaption').value.trim();
+            
+            if (!caption) {
+                alert('Digite uma legenda para usar esta opção, ou clique em "Usar Sem Legenda"');
+                return;
+            }
+            
+            // Aplicar mídia com legenda
+            applyMediaToMessage(messageIndex, caption);
+        }
+        
+        function useMediaWithoutCaption(messageIndex) {
+            // Aplicar mídia sem legenda
+            applyMediaToMessage(messageIndex, '');
+        }
+        
+        function applyMediaToMessage(messageIndex, caption) {
+            if (!selectedMediaFile) return;
+            
+            // Armazenar arquivo na mensagem
+            messageMediaFiles[messageIndex] = selectedMediaFile;
+            
+            // Mostrar info do arquivo na interface
+            const infoElement = document.getElementById(`media-info-${messageIndex}`);
+            const filenameElement = infoElement.querySelector('.media-filename');
+            
+            // Usar nome mais amigável
+            let displayName = selectedMediaFile.filename;
+            if (displayName.length > 30) {
+                displayName = displayName.substring(0, 30) + '...';
+            }
+            
+            filenameElement.textContent = displayName;
+            infoElement.style.display = 'block';
+            
+            // Adicionar o caminho do arquivo na mensagem (formato WhatsApp)
+            const messageTextarea = document.getElementById(`mensagem${messageIndex}`);
+            const mediaReference = selectedMediaFile.url;
+            
+            if (caption) {
+                // Com legenda: /caminho/arquivo.ext = Legenda da mídia
+                messageTextarea.value = `${mediaReference} = ${caption}`;
+            } else {
+                // Sem legenda: apenas o caminho
+                messageTextarea.value = mediaReference;
+            }
+            
+            console.log(`📎 Arquivo anexado à mensagem ${messageIndex}:`, selectedMediaFile.filename, caption ? 'com legenda' : 'sem legenda');
+            
+            // Fechar modal de legenda
+            closeCaptionModal();
+            
+            // Limpar seleção
+            selectedMediaFile = null;
+            currentMessageIndex = null;
+        }
+        
+        function closeCaptionModal() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('captionModal'));
+            if (modal) {
+                modal.hide();
+            }
+            
+            // Remover modal do DOM após fechar
+            setTimeout(() => {
+                const modalElement = document.getElementById('captionModal');
+                if (modalElement) {
+                    modalElement.remove();
+                }
+            }, 300);
+        }
+        
+        function removeMediaFromMessage(messageIndex) {
+            // Remover arquivo da mensagem
+            delete messageMediaFiles[messageIndex];
+            
+            // Ocultar info do arquivo
+            const infoElement = document.getElementById(`media-info-${messageIndex}`);
+            infoElement.style.display = 'none';
+            
+            console.log(`🗑️ Arquivo removido da mensagem ${messageIndex}`);
+        }
+        
+        async function uploadMedia() {
+            const input = document.getElementById('mediaUpload');
+            const files = input.files;
+            
+            if (!files.length) {
+                alert('Selecione arquivos para enviar');
+                return;
+            }
+            
+            console.log('📤 Enviando arquivos:', files.length);
+            
+            try {
+                const formData = new FormData();
+                
+                // Adicionar arquivos
+                for (let file of files) {
+                    formData.append('files', file);
+                }
+                
+                // A pasta será detectada automaticamente pelo tipo do arquivo
+                formData.append('folder', 'auto');
+                
+                const response = await fetch('/api/flows/media/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Upload realizado com sucesso');
+                    alert(`✅ ${data.data.length} arquivo(s) enviado(s) com sucesso!`);
+                    
+                    // Recarregar mídias
+                    await loadAvailableMedia();
+                    
+                    // Limpar input
+                    input.value = '';
+                } else {
+                    alert('❌ Erro no upload: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro no upload:', error);
+                alert('❌ Erro ao enviar arquivos');
+            }
+        }
+        
+        async function editFileName(mediaId) {
+            const media = availableMedia.find(m => m.id === mediaId);
+            if (!media) return;
+            
+            // Extrair nome sem extensão
+            const nameWithoutExt = media.filename.replace(/\.[^/.]+$/, '');
+            
+            const newName = prompt(`Editar nome do arquivo:\n\n"${media.filename}"\n\nNovo nome (sem extensão):`, nameWithoutExt);
+            
+            if (!newName || newName === nameWithoutExt) {
+                console.log('🚫 Edição cancelada');
+                return;
+            }
+            
+            try {
+                console.log('📝 Renomeando arquivo:', media.filename, '→', newName);
+                
+                const response = await fetch('/api/flows/media/rename', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        oldPath: media.fullPath,
+                        newName: newName,
+                        folder: media.folder
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Arquivo renomeado com sucesso');
+                    alert(`✅ Arquivo renomeado para: ${data.data.newName}`);
+                    
+                    // Recarregar mídias
+                    await loadAvailableMedia();
+                } else {
+                    alert('❌ Erro ao renomear: ' + data.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao renomear arquivo:', error);
+                alert('❌ Erro ao renomear arquivo');
+            }
+        }
+        
+        function getFileType(mimeType) {
+            if (mimeType.startsWith('image/')) return 'image';
+            if (mimeType.startsWith('video/')) return 'video';
+            if (mimeType.startsWith('audio/')) return 'audio';
+            return 'document';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+        
+        // showTab() e loadUserInfo() agora estão no sidebar.js
+        
+        // Adicionar event listeners para limpar erros quando o usuário começar a digitar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Limpar erros quando o usuário selecionar categoria
+            document.getElementById('flowCategory').addEventListener('change', function() {
+                clearFieldError('flowCategory');
+            });
+            
+            // Limpar erros quando o usuário digitar na seção
+            document.getElementById('flowSection').addEventListener('input', function() {
+                clearFieldError('flowSection');
+            });
+            
+            // Limpar erros quando o usuário digitar nas mensagens
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`mensagem${i}`).addEventListener('input', function() {
+                    clearFieldError(`mensagem${i}`);
+                });
+            }
+            
+            // Salvar estado dos filtros automaticamente quando mudarem
+            document.getElementById('categoryFilter').addEventListener('change', function() {
+                console.log('🔄 Filtro de categoria alterado:', this.value);
+                applyFilters(); // applyFilters já chama saveFilterState()
+            });
+            
+            document.getElementById('textFilter').addEventListener('input', function() {
+                console.log('🔄 Filtro de texto alterado:', this.value);
+                // Debounce para não salvar a cada tecla
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => {
+                    applyFilters(); // applyFilters já chama saveFilterState()
+                }, 500);
+            });
+        });
+    </script>
+    
+    </div> <!-- Fechamento main-content -->
+</body>
+</html>

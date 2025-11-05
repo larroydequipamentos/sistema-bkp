@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administração - WhatsApp Multi-Usuário</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- CSS Personalizado -->
+    <style>
+        :root {
+            --whatsapp-green: #25d366;
+            --whatsapp-dark: #128c7e;
+            --whatsapp-light: #dcf8c6;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .btn-whatsapp {
+            background-color: var(--whatsapp-green);
+            border-color: var(--whatsapp-green);
+            color: white;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: var(--whatsapp-dark);
+            border-color: var(--whatsapp-dark);
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            border-radius: 12px 12px 0 0 !important;
+            border-bottom: none;
+            padding: 1rem 1.5rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .sidebar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            z-index: 1000;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar-container {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+                padding: 15px;
+            }
+        }
+        
+        .user-card {
+            border-left: 4px solid #007bff;
+            transition: all 0.3s ease;
+        }
+        
+        .user-card:hover {
+            border-left-color: var(--whatsapp-green);
+            transform: translateX(5px);
+        }
+        
+        .user-card.inactive {
+            border-left-color: #dc3545;
+            opacity: 0.7;
+        }
+        
+        .role-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+        }
+        
+        .field-error {
+            border-color: #dc3545 !important;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+            background-color: #fff5f5 !important;
+            animation: shake 0.5s ease-in-out !important;
+        }
+        
+        .field-error-text {
+            color: #dc3545 !important;
+            font-size: 0.875em !important;
+            margin-top: 0.25rem !important;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .admin-stats {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar-container">
+        <div id="sidebar-placeholder">
+            <!-- Sidebar será carregado aqui -->
+        </div>
+    </div>
+    
+    <!-- Conteúdo Principal -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- Cabeçalho -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1">
+                                <i class="fas fa-cogs me-2 text-primary"></i>
+                                Administração
+                            </h2>
+                            <p class="text-muted mb-0">Gerenciamento de usuários e configurações do sistema</p>
+                        </div>
+                        <button class="btn btn-whatsapp" onclick="openCreateUserModal()">
+                            <i class="fas fa-user-plus me-1"></i>Novo Usuário
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Estatísticas -->
+            <div class="admin-stats">
+                <div class="row">
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="totalUsers">-</div>
+                            <div class="stat-label">Total de Usuários</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="activeUsers">-</div>
+                            <div class="stat-label">Usuários Ativos</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="adminUsers">-</div>
+                            <div class="stat-label">Administradores</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-item">
+                            <div class="stat-number" id="agentUsers">-</div>
+                            <div class="stat-label">Agentes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filtros -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <select class="form-select" id="filterRole" onchange="applyFilters()">
+                        <option value="">Todos os perfis</option>
+                        <option value="admin">Administrador</option>
+                        <option value="agente">Agente</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="filterStatus" onchange="applyFilters()">
+                        <option value="">Todos os status</option>
+                        <option value="1">Ativo</option>
+                        <option value="0">Inativo</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="searchInput" placeholder="Buscar por nome ou email..." onkeyup="applyFilters()">
+                </div>
+            </div>
+            
+            <!-- Lista de Usuários -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-users me-2"></i>Usuários do Sistema
+                                </h5>
+                                <span class="badge bg-primary" id="usersCount">0 usuários</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="usersContainer">
+                                <!-- Usuários serão carregados aqui -->
+                                <div class="text-center py-5">
+                                    <i class="fas fa-spinner fa-spin fa-2x mb-3 text-muted"></i>
+                                    <p class="text-muted">Carregando usuários...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para Criar/Editar Usuário -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalTitle">
+                        <i class="fas fa-user-plus me-2"></i>Novo Usuário
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nome de Usuário *</label>
+                                <input type="text" class="form-control" id="userName" required>
+                                <div class="field-error-text" id="userNameError"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="userEmail" required>
+                                <div class="field-error-text" id="userEmailError"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Senha *</label>
+                                <input type="password" class="form-control" id="userPassword" required>
+                                <div class="field-error-text" id="userPasswordError"></div>
+                                <small class="text-muted">Mínimo 6 caracteres</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Telefone</label>
+                                <input type="text" class="form-control" id="userPhone" placeholder="(xx) xxxxx-xxxx">
+                                <div class="field-error-text" id="userPhoneError"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Perfil *</label>
+                                <select class="form-select" id="userRole" required>
+                                    <option value="">Selecione um perfil</option>
+                                    <option value="admin">Administrador</option>
+                                    <option value="agente">Agente</option>
+                                </select>
+                                <div class="field-error-text" id="userRoleError"></div>
+                                <small class="text-muted">
+                                    <strong>Admin:</strong> Acesso completo<br>
+                                    <strong>Agente:</strong> Apenas conversas e fluxos
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" id="userActive" checked>
+                                    <label class="form-check-label" for="userActive">
+                                        Usuário ativo
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-whatsapp" onclick="saveUser()">
+                        <i class="fas fa-save me-1"></i>Salvar Usuário
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para Trocar Senha -->
+    <div class="modal fade" id="passwordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-key me-2"></i>Trocar Senha
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="passwordForm">
+                        <div class="mb-3">
+                            <label class="form-label">Senha Atual *</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                            <div class="field-error-text" id="currentPasswordError"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nova Senha *</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                            <div class="field-error-text" id="newPasswordError"></div>
+                            <small class="text-muted">Mínimo 6 caracteres</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirmar Nova Senha *</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                            <div class="field-error-text" id="confirmPasswordError"></div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning" onclick="changePassword()">
+                        <i class="fas fa-key me-1"></i>Alterar Senha
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Confirmação de Exclusão -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Tem certeza que deseja excluir o usuário <strong id="deleteUserName"></strong>?</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Atenção:</strong> Esta ação não pode ser desfeita. O usuário será desativado permanentemente.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">
+                        <i class="fas fa-trash me-1"></i>Excluir Usuário
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script do Menu Lateral -->
+    <script src="/js/sidebar.js"></script>
+    
+    <script>
+        // Variáveis globais
+        const token = localStorage.getItem('token');
+        let allUsers = [];
+        let currentUserId = null;
+        let userToDelete = null;
+        
+        // Verificar autenticação e permissão de admin
+        if (!token) {
+            console.log('❌ Token não encontrado no localStorage');
+            window.location.href = '/';
+        } else {
+            // Verificar se é admin
+            try {
+                const tokenParts = token.split('.');
+                if (tokenParts.length === 3) {
+                    const payload = JSON.parse(atob(tokenParts[1]));
+                    
+                    if (payload.role !== 'admin') {
+                        alert('❌ Acesso negado. Apenas administradores podem acessar esta página.');
+                        window.location.href = '/';
+                    }
+                }
+            } catch (e) {
+                console.log('⚠️ Erro ao verificar permissões:', e);
+                window.location.href = '/';
+            }
+        }
+        
+        // Carregar sidebar
+        async function loadSidebar() {
+            try {
+                const response = await fetch('/components/sidebar.html');
+                const sidebarHTML = await response.text();
+                document.getElementById('sidebar-placeholder').innerHTML = sidebarHTML;
+                
+                // Inicializar sidebar após carregar
+                if (typeof initializeSidebar === 'function') {
+                    initializeSidebar();
+                }
+                
+                // Definir página ativa
+                setActivePage('/admin.html');
+            } catch (error) {
+                console.error('❌ Erro ao carregar sidebar:', error);
+            }
+        }
+        
+        // Carregar usuários
+        async function loadUsers() {
+            try {
+                console.log('👥 Carregando usuários...');
+                
+                const response = await fetch('/api/users', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        allUsers = data.data;
+                        renderUsers(allUsers);
+                        updateStats();
+                        console.log(`✅ ${allUsers.length} usuários carregados`);
+                    } else {
+                        showError('Erro ao carregar usuários: ' + data.message);
+                    }
+                } else {
+                    showError('Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar usuários:', error);
+                showError('Erro de conexão');
+            }
+        }
+        
+        // Renderizar usuários
+        function renderUsers(users) {
+            const container = document.getElementById('usersContainer');
+            
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhum usuário encontrado</h5>
+                        <p class="text-muted">Crie o primeiro usuário clicando em "Novo Usuário"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            users.forEach(user => {
+                const isActive = user.is_active;
+                const roleColor = user.role === 'admin' ? 'danger' : 'primary';
+                const statusColor = isActive ? 'success' : 'secondary';
+                
+                html += `
+                    <div class="user-card card mb-3 ${!isActive ? 'inactive' : ''}">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <i class="fas fa-user-circle fa-2x text-${roleColor}"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">${user.username}</h6>
+                                            <small class="text-muted">${user.email}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <span class="role-badge badge bg-${roleColor}">
+                                        <i class="fas fa-${user.role === 'admin' ? 'crown' : 'user'} me-1"></i>
+                                        ${user.role === 'admin' ? 'Admin' : 'Agente'}
+                                    </span>
+                                </div>
+                                <div class="col-md-2">
+                                    <span class="status-badge badge bg-${statusColor}">
+                                        <i class="fas fa-${isActive ? 'check-circle' : 'times-circle'} me-1"></i>
+                                        ${isActive ? 'Ativo' : 'Inativo'}
+                                    </span>
+                                </div>
+                                <div class="col-md-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-phone me-1"></i>
+                                        ${user.phone_number || 'N/A'}
+                                    </small>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <div class="btn-group">
+                                        <button class="btn btn-outline-primary btn-sm" onclick="editUser(${user.id})" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-${isActive ? 'warning' : 'success'} btn-sm" 
+                                                onclick="toggleUserStatus(${user.id}, ${!isActive})" 
+                                                title="${isActive ? 'Desativar' : 'Ativar'}">
+                                            <i class="fas fa-${isActive ? 'pause' : 'play'}"></i>
+                                        </button>
+                                        ${user.username !== 'diego@larroyd.ind.br' ? `
+                                            <button class="btn btn-outline-danger btn-sm" onclick="deleteUser(${user.id}, '${user.username}')" title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-2">
+                                <div class="col-12">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Criado em: ${formatDate(user.created_at)} | 
+                                        Última atualização: ${formatDate(user.updated_at)}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            document.getElementById('usersCount').textContent = `${users.length} usuários`;
+        }
+        
+        // Aplicar filtros
+        function applyFilters() {
+            const role = document.getElementById('filterRole').value;
+            const status = document.getElementById('filterStatus').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filteredUsers = allUsers;
+            
+            if (role) {
+                filteredUsers = filteredUsers.filter(user => user.role === role);
+            }
+            
+            if (status !== '') {
+                filteredUsers = filteredUsers.filter(user => user.is_active == status);
+            }
+            
+            if (search) {
+                filteredUsers = filteredUsers.filter(user => 
+                    user.username.toLowerCase().includes(search) || 
+                    user.email.toLowerCase().includes(search)
+                );
+            }
+            
+            renderUsers(filteredUsers);
+        }
+        
+        // Atualizar estatísticas
+        function updateStats() {
+            const totalUsers = allUsers.length;
+            const activeUsers = allUsers.filter(user => user.is_active).length;
+            const adminUsers = allUsers.filter(user => user.role === 'admin').length;
+            const agentUsers = allUsers.filter(user => user.role === 'agente').length;
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('activeUsers').textContent = activeUsers;
+            document.getElementById('adminUsers').textContent = adminUsers;
+            document.getElementById('agentUsers').textContent = agentUsers;
+        }
+        
+        // Abrir modal para criar usuário
+        function openCreateUserModal() {
+            currentUserId = null;
+            document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-plus me-2"></i>Novo Usuário';
+            clearUserForm();
+            
+            const modal = new bootstrap.Modal(document.getElementById('userModal'));
+            modal.show();
+        }
+        
+        // Editar usuário
+        async function editUser(userId) {
+            try {
+                console.log('📝 Carregando usuário para edição:', userId);
+                
+                const response = await fetch(`/api/users/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        const user = data.data.user;
+                        
+                        // Preencher formulário
+                        currentUserId = userId;
+                        document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-edit me-2"></i>Editar Usuário';
+                        document.getElementById('userName').value = user.username;
+                        document.getElementById('userEmail').value = user.email;
+                        document.getElementById('userPhone').value = user.phone_number || '';
+                        document.getElementById('userRole').value = user.role;
+                        document.getElementById('userActive').checked = user.is_active;
+                        
+                        // Senha não é obrigatória na edição
+                        document.getElementById('userPassword').required = false;
+                        document.getElementById('userPassword').placeholder = 'Deixe em branco para manter a senha atual';
+                        
+                        const modal = new bootstrap.Modal(document.getElementById('userModal'));
+                        modal.show();
+                    } else {
+                        alert('❌ Erro ao carregar usuário: ' + data.message);
+                    }
+                } else {
+                    alert('❌ Erro ao conectar com servidor');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao carregar usuário:', error);
+                alert('❌ Erro ao carregar usuário');
+            }
+        }
+        
+        // Salvar usuário (criar ou editar)
+        async function saveUser() {
+            try {
+                clearAllFieldErrors();
+                
+                const userName = document.getElementById('userName').value.trim();
+                const userEmail = document.getElementById('userEmail').value.trim();
+                const userPassword = document.getElementById('userPassword').value;
+                const userPhone = document.getElementById('userPhone').value.trim();
+                const userRole = document.getElementById('userRole').value;
+                const userActive = document.getElementById('userActive').checked;
+                
+                // Validações
+                let hasErrors = false;
+                
+                if (!userName) {
+                    showFieldError('userName', 'Nome de usuário é obrigatório');
+                    hasErrors = true;
+                }
+                
+                if (!userEmail) {
+                    showFieldError('userEmail', 'Email é obrigatório');
+                    hasErrors = true;
+                } else if (!isValidEmail(userEmail)) {
+                    showFieldError('userEmail', 'Email inválido');
+                    hasErrors = true;
+                }
+                
+                if (!currentUserId && !userPassword) {
+                    showFieldError('userPassword', 'Senha é obrigatória para novos usuários');
+                    hasErrors = true;
+                } else if (userPassword && userPassword.length < 6) {
+                    showFieldError('userPassword', 'Senha deve ter pelo menos 6 caracteres');
+                    hasErrors = true;
+                }
+                
+                if (!userRole) {
+                    showFieldError('userRole', 'Perfil é obrigatório');
+                    hasErrors = true;
+                }
+                
+                if (hasErrors) {
+                    return;
+                }
+                
+                const userData = {
+                    username: userName,
+                    email: userEmail,
+                    role: userRole,
+                    phone_number: userPhone,
+                    is_active: userActive
+                };
+                
+                if (userPassword) {
+                    userData.password = userPassword;
+                }
+                
+                console.log('💾 Salvando usuário:', userData);
+                
+                const url = currentUserId ? `/api/users/${currentUserId}` : '/api/users';
+                const method = currentUserId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('✅ Usuário salvo com sucesso');
+                    
+                    // Remover foco do botão antes de fechar o modal
+                    const saveButton = document.querySelector('#userModal .btn-whatsapp');
+                    if (saveButton) {
+                        saveButton.blur();
+                    }
+                    
+                    // Fechar modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('userModal'));
+                    modal.hide();
+                    
+                    // Limpar formulário
+                    clearUserForm();
+                    
+                    // Recarregar lista
+                    console.log('🔄 Recarregando lista de usuários...');
+                    await loadUsers();
+                    console.log('✅ Lista de usuários recarregada');
+                    
+                    alert(`✅ Usuário ${currentUserId ? 'atualizado' : 'criado'} com sucesso!`);
+                } else {
+                    console.error('❌ Erro ao salvar usuário:', result.message);
+                    alert('❌ Erro ao salvar usuário: ' + result.message);
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao salvar usuário:', error);
+                alert('❌ Erro ao salvar usuário: ' + error.message);
+            }
+        }
+        
+        // Alternar status do usuário
+        async function toggleUserStatus(userId, newStatus) {
+            try {
+                console.log(`🔄 Alterando status do usuário ${userId} para:`, newStatus);
+                
+                const response = await fetch(`/api/users/${userId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ is_active: newStatus })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('✅ Status alterado com sucesso');
+                    console.log('🔄 Recarregando lista após alteração de status...');
+                    await loadUsers();
+                    console.log('✅ Lista recarregada após alteração de status');
+                    alert(`✅ Usuário ${newStatus ? 'ativado' : 'desativado'} com sucesso!`);
+                } else {
+                    alert('❌ Erro ao alterar status: ' + result.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao alterar status:', error);
+                alert('❌ Erro ao alterar status do usuário');
+            }
+        }
+        
+        // Preparar exclusão de usuário
+        function deleteUser(userId, userName) {
+            userToDelete = userId;
+            document.getElementById('deleteUserName').textContent = userName;
+            
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+        
+        // Confirmar exclusão de usuário
+        async function confirmDeleteUser() {
+            if (!userToDelete) return;
+            
+            try {
+                console.log('🗑️ Excluindo usuário:', userToDelete);
+                
+                const response = await fetch(`/api/users/${userToDelete}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('✅ Usuário excluído com sucesso');
+                    
+                    // Fechar modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                    modal.hide();
+                    
+                    // Recarregar lista
+                    await loadUsers();
+                    
+                    alert('✅ Usuário excluído com sucesso!');
+                } else {
+                    alert('❌ Erro ao excluir usuário: ' + result.message);
+                }
+            } catch (error) {
+                console.error('❌ Erro ao excluir usuário:', error);
+                alert('❌ Erro ao excluir usuário');
+            } finally {
+                userToDelete = null;
+            }
+        }
+        
+        // Trocar senha
+        async function changePassword() {
+            try {
+                clearAllFieldErrors();
+                
+                const currentPassword = document.getElementById('currentPassword').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                // Validações
+                let hasErrors = false;
+                
+                if (!currentPassword) {
+                    showFieldError('currentPassword', 'Senha atual é obrigatória');
+                    hasErrors = true;
+                }
+                
+                if (!newPassword) {
+                    showFieldError('newPassword', 'Nova senha é obrigatória');
+                    hasErrors = true;
+                } else if (newPassword.length < 6) {
+                    showFieldError('newPassword', 'Nova senha deve ter pelo menos 6 caracteres');
+                    hasErrors = true;
+                }
+                
+                if (!confirmPassword) {
+                    showFieldError('confirmPassword', 'Confirmação de senha é obrigatória');
+                    hasErrors = true;
+                } else if (newPassword !== confirmPassword) {
+                    showFieldError('confirmPassword', 'Senhas não coincidem');
+                    hasErrors = true;
+                }
+                
+                if (hasErrors) {
+                    return;
+                }
+                
+                const response = await fetch('/api/users/change-password', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Fechar modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
+                    modal.hide();
+                    
+                    // Limpar formulário
+                    clearPasswordForm();
+                    
+                    alert('✅ Senha alterada com sucesso!');
+                } else {
+                    if (result.message.includes('atual incorreta')) {
+                        showFieldError('currentPassword', 'Senha atual incorreta');
+                    } else {
+                        alert('❌ Erro ao alterar senha: ' + result.message);
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Erro ao alterar senha:', error);
+                alert('❌ Erro ao alterar senha');
+            }
+        }
+        
+        // Limpar formulário de usuário
+        function clearUserForm() {
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userPhone').value = '';
+            document.getElementById('userRole').value = '';
+            document.getElementById('userActive').checked = true;
+            
+            // Senha obrigatória para novos usuários
+            document.getElementById('userPassword').required = true;
+            document.getElementById('userPassword').placeholder = '';
+            
+            clearAllFieldErrors();
+        }
+        
+        // Limpar formulário de senha
+        function clearPasswordForm() {
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            clearAllFieldErrors();
+        }
+        
+        // Mostrar erro em campo
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            
+            field.classList.add('field-error');
+            errorDiv.textContent = message;
+        }
+        
+        // Limpar erro de campo
+        function clearFieldError(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            
+            field.classList.remove('field-error');
+            errorDiv.textContent = '';
+        }
+        
+        // Limpar todos os erros
+        function clearAllFieldErrors() {
+            const errorFields = document.querySelectorAll('.field-error');
+            const errorTexts = document.querySelectorAll('.field-error-text');
+            
+            errorFields.forEach(field => field.classList.remove('field-error'));
+            errorTexts.forEach(text => text.textContent = '');
+        }
+        
+        // Validar email
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        // Formatar data
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('pt-BR') + ' ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return 'Data inválida';
+            }
+        }
+        
+        // Mostrar erro
+        function showError(message) {
+            const container = document.getElementById('usersContainer');
+            container.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+                    <h5 class="text-danger">Erro</h5>
+                    <p class="text-muted">${message}</p>
+                    <button class="btn btn-primary" onclick="loadUsers()">
+                        <i class="fas fa-sync-alt me-1"></i>Tentar Novamente
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('⚙️ Inicializando página de administração...');
+            
+            // Carregar sidebar
+            await loadSidebar();
+            
+            // Carregar usuários
+            await loadUsers();
+            
+            console.log('✅ Página de administração inicializada');
+        });
+        
+        // Adicionar botão de trocar senha no cabeçalho
+        document.addEventListener('DOMContentLoaded', function() {
+            const headerDiv = document.querySelector('.d-flex.justify-content-between.align-items-center');
+            if (headerDiv) {
+                const buttonGroup = document.createElement('div');
+                buttonGroup.className = 'd-flex gap-2';
+                
+                // Botão trocar senha
+                const changePasswordBtn = document.createElement('button');
+                changePasswordBtn.className = 'btn btn-outline-warning';
+                changePasswordBtn.innerHTML = '<i class="fas fa-key me-1"></i>Trocar Minha Senha';
+                changePasswordBtn.onclick = function() {
+                    clearPasswordForm();
+                    const modal = new bootstrap.Modal(document.getElementById('passwordModal'));
+                    modal.show();
+                };
+                
+                // Botão novo usuário
+                const newUserBtn = headerDiv.querySelector('.btn-whatsapp');
+                
+                buttonGroup.appendChild(changePasswordBtn);
+                buttonGroup.appendChild(newUserBtn);
+                
+                headerDiv.appendChild(buttonGroup);
+            }
+        });
+    </script>
+</body>
+</html>

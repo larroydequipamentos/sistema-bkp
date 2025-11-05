@@ -1,0 +1,249 @@
+<!-- Menu Lateral Fixo -->
+<div class="sidebar-fixed">
+    <div class="sidebar-header">
+        <h6 class="sidebar-title">
+            <i class="fas fa-comments me-2"></i>WhatsApp Multi
+        </h6>
+    </div>
+    
+    <nav class="sidebar-nav">
+        <a class="sidebar-link" href="/" id="nav-conversas">
+            <i class="fas fa-comments me-2"></i>Conversas
+        </a>
+        <a class="sidebar-link" href="/leads.html" id="nav-fluxo-leads">
+            <i class="fas fa-users me-2"></i>Fluxo - Leads
+        </a>
+        <a class="sidebar-link" href="/flows.html" id="nav-fluxo-mensagens">
+            <i class="fas fa-sitemap me-2"></i>Fluxo - Mensagens
+        </a>
+        <a class="sidebar-link" href="/sequences.html" id="nav-fluxo-sequencia">
+            <i class="fas fa-list-ol me-2"></i>Fluxo - Sequência
+        </a>
+        <a class="sidebar-link" href="/status.html" id="nav-status">
+            <i class="fas fa-heartbeat me-2"></i>Status
+        </a>
+        <a class="sidebar-link" href="/admin.html" id="nav-administracao">
+            <i class="fas fa-cogs me-2"></i>Administração
+        </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <small class="text-muted">Usuário: <span id="userName">Admin</span></small>
+        </div>
+        <a href="#" onclick="logout()" class="btn-logout">
+            <i class="fas fa-sign-out-alt me-1"></i>Sair
+        </a>
+    </div>
+</div>
+
+<style>
+/* Menu Lateral Fixo - Estilo WhatsApp */
+.sidebar-fixed {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 280px !important;
+    height: 100vh !important;
+    background: #f0f2f5 !important;
+    border-right: 1px solid #e0e0e0 !important;
+    z-index: 1000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1) !important;
+}
+
+.sidebar-header {
+    padding: 20px !important;
+    border-bottom: 1px solid #e0e0e0 !important;
+    background: #25D366 !important;
+    color: white !important;
+}
+
+.sidebar-title {
+    color: white !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    font-size: 16px !important;
+}
+
+.sidebar-nav {
+    flex: 1 !important;
+    padding: 20px 15px !important;
+    overflow-y: auto !important;
+}
+
+.sidebar-link {
+    display: block !important;
+    padding: 12px 15px !important;
+    color: #54656f !important;
+    text-decoration: none !important;
+    border-radius: 8px !important;
+    margin-bottom: 2px !important;
+    transition: all 0.2s ease !important;
+    font-weight: 400 !important;
+    font-size: 14px !important;
+}
+
+.sidebar-link:hover {
+    background-color: #e9edef !important;
+    color: #25D366 !important;
+    text-decoration: none !important;
+}
+
+.sidebar-link.active {
+    background-color: #25D366 !important;
+    color: white !important;
+}
+
+.sidebar-link i {
+    width: 20px !important;
+    text-align: center !important;
+    font-size: 14px !important;
+}
+
+.sidebar-footer {
+    padding: 20px 15px !important;
+    border-top: 1px solid #e0e0e0 !important;
+    background: white !important;
+}
+
+.sidebar-user {
+    margin-bottom: 15px !important;
+}
+
+.sidebar-user small {
+    color: #667781 !important;
+    font-size: 12px !important;
+}
+
+.btn-logout {
+    display: inline-block !important;
+    padding: 8px 16px !important;
+    background: transparent !important;
+    border: 1px solid #dc3545 !important;
+    color: #dc3545 !important;
+    text-decoration: none !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-logout:hover {
+    background: #dc3545 !important;
+    color: white !important;
+    text-decoration: none !important;
+}
+
+/* Ajustar conteúdo principal para não ficar atrás do sidebar */
+.main-content {
+    margin-left: 280px !important;
+    min-height: 100vh !important;
+    background: #f0f2f5 !important;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .sidebar-fixed {
+        width: 250px !important;
+    }
+    
+    .main-content {
+        margin-left: 250px !important;
+    }
+}
+</style>
+
+<script>
+// Funções do Menu Lateral
+function initSidebar() {
+    // Carregar nome do usuário
+    loadUserInfo();
+    
+    // Marcar página atual como ativa
+    setActivePage();
+}
+
+function loadUserInfo() {
+    try {
+        const token = localStorage.getItem('token');
+        if (token) {
+            // Decodificar JWT para obter informações do usuário
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            const userName = payload.username || 'Admin';
+            const userNameElement = document.getElementById('userName');
+            if (userNameElement) {
+                userNameElement.textContent = userName;
+            }
+        }
+    } catch (error) {
+        console.log('Erro ao carregar informações do usuário:', error);
+        const userNameElement = document.getElementById('userName');
+        if (userNameElement) {
+            userNameElement.textContent = 'Admin';
+        }
+    }
+}
+
+function setActivePage(targetPage = null) {
+    // Remover todas as classes active
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    // Determinar página atual e marcar como ativa
+    const currentPage = targetPage || window.location.pathname;
+    
+    if (currentPage === '/' || currentPage === '/index.html') {
+        document.getElementById('nav-conversas')?.classList.add('active');
+    } else if (currentPage === '/flows.html') {
+        document.getElementById('nav-fluxo-mensagens')?.classList.add('active');
+    } else if (currentPage === '/sequences.html') {
+        document.getElementById('nav-fluxo-sequencia')?.classList.add('active');
+    } else if (currentPage === '/leads.html') {
+        document.getElementById('nav-fluxo-leads')?.classList.add('active');
+    } else if (currentPage === '/status.html') {
+        document.getElementById('nav-status')?.classList.add('active');
+    } else if (currentPage === '/admin.html') {
+        document.getElementById('nav-administracao')?.classList.add('active');
+    }
+    // Adicionar outras páginas conforme necessário
+}
+
+function showTab(tabName) {
+    console.log('Navegando para aba:', tabName);
+    
+    switch(tabName) {
+        case 'conversas':
+            window.location.href = '/';
+            break;
+        case 'fluxo-leads':
+            alert('Página Fluxo - Leads em desenvolvimento');
+            break;
+        case 'fluxo-mensagens':
+            window.location.href = '/flows.html';
+            break;
+        case 'fluxo-sequencia':
+            window.location.href = '/sequences.html';
+            break;
+        case 'status':
+            alert('Página Status em desenvolvimento');
+            break;
+        default:
+            console.log('Aba não reconhecida:', tabName);
+    }
+}
+
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+}
+
+// Inicializar quando o componente for carregado
+document.addEventListener('DOMContentLoaded', function() {
+    // Aguardar um pouco para garantir que o DOM está pronto
+    setTimeout(initSidebar, 100);
+});
+</script>
